@@ -82,10 +82,10 @@ var configurationParser = Sparky.Option("-c", "--config", "Build configuration")
 ```cs
 var noCacheParser = Sparky.Flag("--no-cache", "Disables build cache");
 ```
-As seen in the example, primitive parsers can be assigned a default value using `.Default(T value)` to make them optional. Otherwise, they are required. The type of the default value must match the type of the parameter.
+As seen in the example, primitive parsers can be assigned a default value using `.Default(T value)` to make them optional. Otherwise, they are required. The complete list of builder methods can be seen in [Builder](#Builder pattern).
 
 #### Edge cases
-- if a parameter is defined more than once, it is not considered erroneous - only its first occurence is taken into account
+- if a parameter is defined more than once on the command line, it is not considered erroneous - only its first occurence is taken into account
 - two options or flags cannot share the same switches, otherwise an error is returned
 
 ### Composition
@@ -98,6 +98,8 @@ var buildArgsParser = Sparky.Map(
     noCacheParser
 );
 ```
+> Note: the `Map()` method can take in no more than 16 parsers.
+
 This type of parser could be all you need if all you desire is calling a program with one command, some options and arguments. However, you might find the need to extend the command for additional subcommands...
 
 ### Multicommand parsers
@@ -114,7 +116,7 @@ var parser = Sparky
 ```
 You end up with an oriented tree of parsers. It is essential to note that if there exists a path between parsers within this tree and they share a name, option name, or a flag name, the "deepest" variant is taken.
 
-### Global command
+### Global Command
 Defining global level parameters is almost identical to defining commands. You start by defining a `record` to hold the parameters, then define its parser.
 ```cs
 public record GlobalSettings(bool Verbose, string filename);
@@ -130,7 +132,7 @@ var globalParser = parser.WithGlobals(globalParser);
 ```
 Of course, you do not have to have any global parameters and just use `parser`.
 
-### Running a parser
+### Running a Parser
 To parse CL arguments and run, you simply call `.ParseAndRun(string[] args)` with `args` (as you receive them from your `Main`) on your top level parser.
 ```cs
 int code = globalParser.ParseAndRun(args);
@@ -143,3 +145,18 @@ Note you're allowed to only run `.Parse()` on your main parser and handle the re
 
 ### Tokenization
 *Sparky* support chaining of flags: `rm -rf` is equal to `rm -r -f`. However, all other combinations of parameters must be separated with a space. Specifying values for options can be done with or without a space (`-v1` or `-v 1`).
+
+### Builder Pattern
+*Options*, *flags*, and *positional arguments* are defined by their constructors. However, additional behaviour can be stacked up using the following builder methods:
+- `.Default(T value)`: sets the default value of an option or a parameter. Types must match.
+- `.Filter(Predicate<T> filter)`: Set a condition on the given value. For example, the filter predicate can
+define a range of accepted values.
+- `.Required()`: makes an option or a parameter required. Flags cannot be required. 
+- `.MultipleValues(uint amount)`: specific to options, allows various values to be passed after the option is
+specified. For example, to accept a range of ports, you can define `--port 20 80` with `.MultipleValues(2)`.
+All passed values must have the same type. The exact `amount` of values must be passed, unless you use a 
+special predefined constant `UNLIMITED`. Then, any amount can be passed, up until the input ends.
+- `.Serialize(Func<in string, out T>)`: `Sparky` will handle parsing of primitive types for you. Should you
+wish an option or parameter to have a non-primitive type, you can serialize the passed string value yourself.
+
+### Input Semantics
