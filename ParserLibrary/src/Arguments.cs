@@ -64,11 +64,6 @@ public static partial class Parser
             return this;
         }
 
-        public OptionType<T> AddAlias(char alias)
-        {
-            return this;
-        }
-
         public override abstract Parser<T> Build();
     }
 
@@ -81,12 +76,11 @@ public static partial class Parser
         public const ushort LIMITLESS = ushort.MaxValue;
         private ushort AmountOfValues = 1;
 
-        public Option(string name, string longAlias, string description) : base(name, description, false, longAlias)
+        public Option(string name, string alias, string description) : base(name, description, false, alias)
         {
             // TODO: Validate longAlias
         }
 
-        public Option(string name, char shortAlias, string description) : base(name, description, false, $"{shortAlias}") {}
 
         /// <summary>
         /// Sets the amount of parameters to be expected after the option is declared. Default is 1.
