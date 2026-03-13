@@ -24,7 +24,7 @@ dotnet run --project ExampleProgram
 
 ## Description
 
-Sparky is a fast and scalable command line arguments parser for C# applications fitted to a functional programming style. Based on the principles of [parser combinators](https://en.wikipedia.org/wiki/Parser_combinator), *Parser* excells at fast parsing and type safety.
+Parser is a fast and scalable command line arguments parser for C# applications fitted to a functional programming style. Based on the principles of [parser combinators](https://en.wikipedia.org/wiki/Parser_combinator), *Parser* excells at fast parsing and type safety.
 
 
 ## Example Usage
@@ -63,17 +63,17 @@ By default, that's `--`, but it can be set with `Parser.Delimeter = <your-delime
 characters, which are not letters or numbers, are allowed. After the delimeter, they must be a space before
 following positional arguments.
 ```cs
-// Sparky.Argument(string name, string description)
-var projectPathParser = new Sparky.Argument<string>("project_path", "Path to the .csproj file").Build();
+// Parser.Argument(string name, string description)
+var projectPathParser = new Parser.Argument<string>("project_path", "Path to the .csproj file").Build();
 ```
 2. *options*: either short, long, or both. Strings for short options must begin with `-`, followed by exactly one non `-` ASCII character. Long options begin with `--`, followed by one non `-` ASCII character and then by one or more ASCII characters. `-h` and `--help` are reserved and already predefined to display a help description - they must not be overwritten. A help description is also shown when the array of arguments is empty.
 ```cs
-// Sparky.Option(string name, string alias, string description)
-var configurationParser = new Sparky.Option<string>("configuration", "--config", "Build configuration").AddAlias("-c").Default("Debug").Build(); // string means the provided value is cast to a string
+// Parser.Option(string name, string alias, string description)
+var configurationParser = new Parser.Option<string>("configuration", "--config", "Build configuration").AddAlias("-c").Default("Debug").Build(); // string means the provided value is cast to a string
 ```
 3. *flags*: boolean switches. Their format is identical to an option.
 ```cs
-var noCacheParser = new Sparky.Flag("cache", "--no-cache", "Disables build cache").Build();
+var noCacheParser = new Parser.Flag("cache", "--no-cache", "Disables build cache").Build();
 ```
 The `.Build()` methods must be called to instantiate the parser. As seen in the example, primitive parsers can be assigned a default value using `.Default(T value)`. The complete list of builder methods can be seen in [Builder](#Builder pattern).
 
@@ -85,7 +85,7 @@ The `.Build()` methods must be called to instantiate the parser. As seen in the 
 To build the final parser, you compose individual (primitive) parser together using the `Map()` method, which returns a `Parser<T>` class (e.g. `Parser<BuildSettings>`) representing the parser. It takes in a factory function for `Settings`, followed by the exact amount of parsers needed to satisfy the function. Notice that the factory function allows you to explicitely specify how to marshall parsed values and use them to instantiate your `Setting`. Values
 provided into the factory function are cast to types provided in the settings.
 ```cs
-var buildArgsParser = Sparky.Map(
+var buildArgsParser = Parser.Map(
     (path, config, noCache) => new BuildSettings(path, config, noCache),
     projectPathParser,
     configurationParser,
@@ -103,18 +103,18 @@ To clarify, a root command could be `git`, while `push` or `pull` are its subcom
 ```cs
 var buildParser = Parser
     .Subcommand<BuildSettings>("build", buildArgsParser, RunBuild)
-    .Or(Sparky.Subcommand<TestSettings>("test", testArgsParser, RunTest))
-    .Or(Sparky.Subcommand<PublishSettings>("publish", publishArgsParser, RunPublish))
+    .Or(Parser.Subcommand<TestSettings>("test", testArgsParser, RunTest))
+    .Or(Parser.Subcommand<PublishSettings>("publish", publishArgsParser, RunPublish))
 ```
 
 ### Global Command
 Defining global level parameters is almost identical to defining commands. You start by defining a `record` to hold the parameters, then define its parser.
 ```cs
 public record GlobalSettings(bool Verbose, string filename);
-var globalParser = Sparky.Map(
+var globalParser = Parser.Map(
     (verbose, filename) => new GlobalSettings(verbose, filename),
-    Sparky.Flag("-v", "Verbose mode"),
-    Sparky.Argument("filename", "Config file")
+    Parser.Flag("-v", "Verbose mode"),
+    Parser.Argument("filename", "Config file")
 );
 ```
 Finally, you wrap the subcommands parser into this global parser.
