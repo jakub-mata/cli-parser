@@ -34,7 +34,7 @@ public sealed class Parser<T> : IParser
 
    public ParseResult<object> ParseRaw(string[] args)
    {
-      throw new NotImplementedException();
+      return null;
    }
 }
 
@@ -60,7 +60,7 @@ public static partial class Parser
       string description
    )
    {
-      throw new NotImplementedException();
+      return null;
    }
 
    public static Parser<Func<int>> SubCommand<TSpecific>(
@@ -70,7 +70,7 @@ public static partial class Parser
       string description
    )
    {
-      throw new NotImplementedException();
+      return null;
    }
 
    /// <summary>
@@ -86,7 +86,7 @@ public static partial class Parser
       Parser<TGlobal> globalParser
    )
    {
-      throw new NotImplementedException();
+      return null;
    }
    
    public static void PrintHelp<T>(Parser<T> parser)

@@ -1,62 +1,132 @@
-/*
-The following program uses the parser library to define and parse simple
-Git commands. Specifically git push <remote>, git commit -m <message> --amend,
-including --verbose for both commands.
-*/
-
 using ParserLibrary;
 
-namespace GitCommand;
+namespace GnuTime;
 
-public record struct PushSettings(string Remote);
-public record struct CommitSettings(string Message, bool Amend);
-public record struct GlobalSettings(bool Verbose);
+// The record holding settings of the time command
+public record struct TimeSettings(
+    string Format,
+    bool Portability,
+    string Output,
+    bool Append,
+    bool Verbose,
+    bool Version,
+    string Command,
+    string[] CommandArgs
+);
 
 public class Program
 {
-    private Parser<Func<int>> CreateParser()
+    // Callback for when the time command is parsed
+    public static int RunTime(TimeSettings settings)
     {
-        // Define records for holding parsed settings of commands
-        int RunPush(GlobalSettings globals, PushSettings settings) { return 0; }
-        int RunCommit(GlobalSettings globals, CommitSettings settings) { return 0; }
+      // Handle standard exit flags
+      if (settings.Version)
+      {
+          Console.WriteLine("GNU time 1.9 (Parser Mock Edition)");
+          return 0;
+      }
 
-        // Define parsers for individual commands by mapping parsed values to the records
-        // Note this gives you the freedom to set up the given factory function.
-        var pushParser = Parser.Map<PushSettings>(
-          (string remote) => new PushSettings(remote),
-          new Parser.PositionalArgument<string>("remote", "Remote to push to").Build()
-        );
-        var commitParser = Parser.Map<CommitSettings>(
-          (string msg, bool amend) => new CommitSettings(msg, amend),
-          new Parser.Option<string>("message", "-m", "Message describing the commit").Required().Build(),
-          new Parser.Flag("amend", "-a", "Amend previous commit").AddAlias("--amend").Build()
-        );
+      Console.WriteLine("=== MOCK TIME EXECUTION ===");
+      
+      // Positional arguments
+      Console.WriteLine($"Target Command : {settings.Command}");
+      if (settings.CommandArgs != null && settings.CommandArgs.Length > 0)
+      {
+          Console.WriteLine($"Target Args    : {string.Join(" ", settings.CommandArgs)}");
+      }
 
-        // Pack the subcommands into an encompassing parser. Either the first, or the second command
-        // is taken.
-        var appParser = Parser
-          .SubCommand<GlobalSettings, PushSettings>("push", pushParser, RunPush, "Pushes code to a remote")
-          .Or(Parser.SubCommand<GlobalSettings, CommitSettings>("commit", commitParser, RunCommit, "Commits changes to the repo"));
+      // Flags
+      if (settings.Verbose)
+          Console.WriteLine("[Verbose]      : Gathering extreme detail about the program...");
+          
+      if (settings.Portability)
+          Console.WriteLine("[Formatting]   : Enforcing POSIX portable output format.");
+      else if (!string.IsNullOrEmpty(settings.Format))
+          Console.WriteLine($"[Formatting]   : Applying custom format string -> '{settings.Format}'");
+      else
+          Console.WriteLine("[Formatting]   : Using default TIME environment format.");
 
-        // Wrap the parser into global settings, which can be applied everywhere in the parsers it
-        // contains - verbose in our case.
-        return Parser.WithGlobals(
-          appParser,
-          Parser.Map<GlobalSettings>(
-            (bool verbose) => new GlobalSettings(verbose),
-            new Parser.Flag("verbosity", "-v", "How loud should I be?").Build()
-          )
+      if (!string.IsNullOrEmpty(settings.Output))
+      {
+          string mode = settings.Append ? "APPENDING to" : "OVERWRITING";
+          Console.WriteLine($"[Output]       : {mode} file -> {settings.Output}");
+      }
+      else
+      {
+          Console.WriteLine("[Output]       : Sending timing results to stderr.");
+      }
+      
+      Console.WriteLine("===========================");
+      return 0;
+    }
+
+    // Configuration
+    public static Parser<TimeSettings> CreateParser()
+    {
+        return Parser.Map<TimeSettings>(
+            // The factory delegate that binds parsed values to our record
+            (string format, bool portability, string output, bool append, bool verbose, bool version, string command, string[] cmdArgs) => 
+                new TimeSettings(format, portability, output, append, verbose, version, command, cmdArgs),
+
+            // Options (require values)
+            new Parser.Option<string>("format", "-f", "Specify output format, overriding the TIME environment variable.")
+                .AddAlias("--format")
+                .Build(),
+                
+            new Parser.Option<string>("output", "-o", "Do not send the results to stderr, but overwrite the specified file.")
+                .AddAlias("--output")
+                .Build(),
+
+            // Flags (Boolean switches)
+            new Parser.Flag("portability", "-p", "Use the portable output format.")
+                .AddAlias("--portability")
+                .Build(),
+
+            new Parser.Flag("append", "-a", "Do not overwrite but append (used together with -o).")
+                .AddAlias("--append")
+                .Build(),
+
+            new Parser.Flag("verbose", "-v", "Give very verbose output about all the program knows about.")
+                .AddAlias("--verbose")
+                .Build(),
+
+            new Parser.Flag("version", "-V", "Print version information on standard output, then exit successfully.")
+                .AddAlias("--version")
+                .Build(),
+
+            // Positional Arguments
+            new Parser.PositionalArgument<string>("command", "The command to be timed.")
+                .Required()
+                .Build(),
+
+            // Assuming the parser natively maps remaining trailing arguments to an array
+            new Parser.PositionalArgument<string[]>("arguments", "Arguments to pass to the command.")
+                .Build()
         );
     }
 
-    public static void Main(string[] args)
+    public static int Main(string[] args)
     {
-        var program = new Program();
-        var parser = program.CreateParser();
-        if (parser.ParseAndRun(args) != 0) // Note you may call only Parse() and handle the result yourself
+        var parser = CreateParser();
+
+        // Execute and Pattern Match (no subcommands needed)
+        return parser.Parse(args) switch
         {
-            Console.WriteLine("Parsing failed");
+            ParseSuccess<TimeSettings> success => RunTime(success.Value),
+            ParseFailure<TimeSettings> failure => HandleErrors(failure),
+            _ => throw new Exception("Unknown return type")
+        };
+    }
+
+    private static int HandleErrors(ParseFailure<TimeSettings> failure)
+    {
+        // Implicit --help is handled automatically by the library, 
+        // so we just print actual parsing errors here.
+        foreach (var error in failure.Errors)
+        {
+            Console.WriteLine($"time: {error.Message}");
         }
-        // ... continue curing cancer
+        Console.WriteLine("Try 'time --help' for more information.");
+        return 1;
     }
 }

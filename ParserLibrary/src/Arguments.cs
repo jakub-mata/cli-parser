@@ -95,7 +95,7 @@ public static partial class Parser
 
         public override Parser<T> Build()
         {
-            throw new NotImplementedException();
+            return null;
         }
     };
 
@@ -104,7 +104,7 @@ public static partial class Parser
         public Flag(string name, string alias, string description) : base(name, description, false, alias) {}
         public override Parser<bool> Build()
         {
-            throw new NotImplementedException();
+            return null;
         }
     }
 
@@ -113,7 +113,7 @@ public static partial class Parser
         public PositionalArgument(string name, string description) : base(name, description, false) {}
         public override Parser<T> Build()
         {
-            throw new NotImplementedException();
+            return null;
         }
     }
 }

@@ -7,6 +7,12 @@ public static partial class Parser
         params IParser[] parsers 
     )
     {
-        throw new NotImplementedException();
+        return new Parser<TResult>(
+            (args)=>{ 
+                Console.WriteLine("Parsing....");
+                return new ParseSuccess<TResult>(default, null);
+            }, 
+            null
+            );
     }
 }
