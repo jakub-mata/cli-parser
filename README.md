@@ -151,5 +151,3 @@ define a range of accepted values.
 specified. For example, to accept a range of ports, you can define `--port 20 80` with `.MultipleValues(2)`.
 All passed values must have the same type. The exact `amount` of values must be passed, unless you use a 
 special predefined constant `UNLIMITED`. Then, any amount can be passed, up until the input ends.
-- `.Serialize(Func<in string, out T>)`: `Parser` will handle parsing of primitive types for you. Should you
-wish an option or parameter to have a non-primitive type, you can serialize the passed string value yourself.
