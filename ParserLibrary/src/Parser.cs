@@ -24,9 +24,27 @@ public sealed class Parser<T> : IParser
       Metadata = metadata;
    }
 
-   // Convenience method to execute the parser
+   /// <summary>
+   /// Executes the parser on given arguments.
+   /// </summary>
+   /// <param name="args">Arguments as-received from Main</param>
+   /// <returns>A ParseResult containing the callback to execute upon success
+   /// or a list of errors upon failure.</returns>
    public ParseResult<T> Parse(string[] args) => ParseFunction(args);
+
+   /// <summary>
+   /// Runs the callback function returned from Parse upon success, displays --help
+   /// and prints errors upon failure.
+   /// </summary>
+   /// <param name="result">The result returned from .Parse()</param>
+   /// <returns>An exit code.</returns>
    public int Run(ParseResult<T> result) { return 0; }
+
+   /// <summary>
+   /// A convenience function for calling Run(Parse(args)).
+   /// </summary>
+   /// <param name="args">Arguments as-received from Main</param>
+   /// <returns>An exit code</returns>
    public int ParseAndRun(string[] args)
    {
       return Run(Parse(args));
@@ -53,6 +71,17 @@ public static partial class Parser
          _delimeter = value;
       }
    }
+
+   /// <summary>
+   /// Assigns a given inner parser to a specific command. 
+   /// </summary>
+   /// <typeparam name="TGlobal">Type of global settings which are applied here.</typeparam>
+   /// <typeparam name="TSpecific">Type of the settings of the inner parser</typeparam>
+   /// <param name="name">Name of the command</param>
+   /// <param name="innerParser">The inner parser</param>
+   /// <param name="callback">The callback to be run after the parser completes.</param>
+   /// <param name="description">A help description.</param>
+   /// <returns>A command parser.</returns>
    public static Parser<Func<TGlobal, int>> SubCommand<TGlobal, TSpecific>(
       string name,
       Parser<TSpecific> innerParser,
@@ -63,6 +92,15 @@ public static partial class Parser
       return null;
    }
 
+   /// <summary>
+   /// Assigns a given inner parser to a specific command. 
+   /// </summary>
+   /// <typeparam name="TSpecific">Type of the settings of the inner parser</typeparam>
+   /// <param name="name">Name of the command</param>
+   /// <param name="innerParser">The inner parser</param>
+   /// <param name="callback">The callback to be run after the parser completes.</param>
+   /// <param name="description">A help description.</param>
+   /// <returns>A command parser.</returns>
    public static Parser<Func<int>> SubCommand<TSpecific>(
       string name,
       Parser<TSpecific> innerParser,
@@ -80,7 +118,7 @@ public static partial class Parser
    /// <typeparam name="TGlobal">Type identifying the global parser</typeparam>
    /// <param name="commandRouter">The encompassed parser.</param>
    /// <param name="globalParser">The global parser.</param>
-   /// <returns></returns>
+   /// <returns>A parser for global commands.</returns>
    public static Parser<Func<int>> WithGlobals<TGlobal>(
       this Parser<Func<TGlobal, int>> commandRouter,
       Parser<TGlobal> globalParser
@@ -89,6 +127,11 @@ public static partial class Parser
       return null;
    }
    
+   /// <summary>
+   /// Prints automatically generated help information.
+   /// </summary>
+   /// <typeparam name="T">The type of settings of the parser</typeparam>
+   /// <param name="parser">The parser who's information is to be displayed.</param>
    public static void PrintHelp<T>(Parser<T> parser)
    {
    }

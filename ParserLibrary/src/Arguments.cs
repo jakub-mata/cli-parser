@@ -10,7 +10,6 @@ public static partial class Parser
         protected string Description;
         protected bool IsRequired;
         protected Predicate<T>? Filter;
-        protected Func<string, T>? Serializer;
 
         protected Setting(
             string name,
@@ -22,24 +21,33 @@ public static partial class Parser
             Description = description;
             IsRequired = isRequired;
         }
+
+        /// <summary>
+        /// Sets the setting to be required.
+        /// </summary>
+        /// <returns>This setting</returns>
         public Setting<T> Required()
         {
             IsRequired = true;
             return this;
         }
 
+        /// <summary>
+        /// A filter to be applied to the parsed value.
+        /// </summary>
+        /// <param name="filter">A predicate validating the value. If not passed, a 
+        /// ParseFailure is returned from the top parser.</param>
+        /// <returns>This setting.</returns>
         public Setting<T> SetFilter(Predicate<T> filter)
         {
             Filter = filter;
             return this;
         }
 
-        public Setting<T> SetSerializer(Func<string, T> serializer)
-        {
-            Serializer = serializer;
-            return this;
-        }
-
+        /// <summary>
+        /// Builds the setting.
+        /// </summary>
+        /// <returns>A parser for the setting.</returns>
         public abstract Parser<T> Build();
     }
 
@@ -58,7 +66,13 @@ public static partial class Parser
             Alias = [alias];
         }
 
-        // BUILDER
+        /// <summary>
+        /// Adds an alias for the optiontype. It must start with either '-' for a short
+        /// option or flag, or '--' for a long option. See README.md.
+        /// </summary>
+        /// <param name="alias">The alias to be added.</param>
+        /// <returns>This optiontype</returns>
+        /// <exception cref="System.ArgumentException">When the alias conflics with another.</exception>
         public OptionType<T> AddAlias(string alias)
         {
             return this;
@@ -67,6 +81,10 @@ public static partial class Parser
         public override abstract Parser<T> Build();
     }
 
+    /// <summary>
+    /// A class representing an option - a setting which contains a parameter.
+    /// </summary>
+    /// <typeparam name="T">The type which the related string value is cast to.</typeparam>
     public sealed class Option<T> : OptionType<T>
     {
         /* When a limitless amount of option parameters can be passed. This means all following
@@ -99,6 +117,10 @@ public static partial class Parser
         }
     };
 
+
+    /// <summary>
+    /// Flag is a special case of Option with zero parameters and boolean values.
+    /// </summary>
     public sealed class Flag : OptionType<bool>
     {
         public Flag(string name, string alias, string description) : base(name, description, false, alias) {}
