@@ -122,10 +122,7 @@ public class Program
     {
         // Implicit --help is handled automatically by the library, 
         // so we just print actual parsing errors here.
-        foreach (var error in failure.Errors)
-        {
-            Console.WriteLine($"time: {error.Message}");
-        }
+        Console.WriteLine($"time: {failure.Error.Message}");
         Console.WriteLine("Try 'time --help' for more information.");
         return 1;
     }
