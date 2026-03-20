@@ -11,7 +11,7 @@ public static partial class Parser
     /// <returns>A parser mapped to given settings.</returns>
     public static Parser<TResult> Map<TResult>(
         Delegate factory,
-        params IParser[] parsers 
+        params SelfDescripting[] parsers 
     )
     {
         return new Parser<TResult>(

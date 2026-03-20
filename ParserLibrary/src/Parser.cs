@@ -3,22 +3,22 @@ namespace ParserLibrary;
 using System.Data;
 using RemainingParams = string[];
 
-public interface IParser
+public interface SelfDescripting
 {
    // A list of all metadata for --help
    IReadOnlyList<ArgumentMetadata> Metadata { get; }
    // Reflection bridge
-   ParseResult<object> ParseRaw(string[] args);
+   public ParseResult<object> ParseRaw(string[] args);
 }
 
-public sealed class Parser<T> : IParser
+public sealed class Parser<T> : SelfDescripting
 {
    // The execution pipeline
    private Func<RemainingParams, ParseResult<T>> ParseFunction { get; }
 
    public IReadOnlyList<ArgumentMetadata> Metadata { get; }
 
-   public Parser(Func<string[], ParseResult<T>> parseFunction, IReadOnlyList<ArgumentMetadata> metadata)
+   internal Parser(Func<string[], ParseResult<T>> parseFunction, IReadOnlyList<ArgumentMetadata> metadata)
    {
       ParseFunction = parseFunction;
       Metadata = metadata;

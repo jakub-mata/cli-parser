@@ -1,6 +1,5 @@
 namespace ParserLibrary;
 
-using Errors = List<Error>;
 public abstract record ParseResult<T>;
 
 /// <summary>
@@ -16,6 +15,6 @@ public record ParseSuccess<T>(T Value, string[] RemainingArgs) : ParseResult<T>;
 /// A class representing an erroneous parse due to ill-formed user input.
 /// </summary>
 /// <typeparam name="FuncT"></typeparam>
-/// <param name="Errors">A list of errors found.</param>
+/// <param name="Error">The fatal error found.</param>
 /// <param name="IsMatchFailure">Whether the parser failed to match any input.</param>
-public record ParseFailure<T>(Errors Errors, bool IsMatchFailure = false) : ParseResult<T>;
+public record ParseFailure<T>(Error Error, bool IsMatchFailure = false) : ParseResult<T>;
