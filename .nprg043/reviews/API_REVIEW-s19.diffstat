@@ -1,0 +1,5 @@
+ .nprg043/REVIEW.md     |   79 +++++++++++++++++++++++
+ REVIEW.md              |   79 +++++++++++++++++++++++
+ numactl/Program.cs     |  166 +++++++++++++++++++++++++++++++++++++++++++++++++
+ numactl/numactl.csproj |   14 ++++
+ 4 files changed, 338 insertions(+)
