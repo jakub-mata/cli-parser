@@ -106,6 +106,9 @@ var buildParser = Parser
     .Or(Parser.Subcommand<PublishSettings>("publish", publishArgsParser, RunPublish))
 ```
 
+Note that combinators may be used not only for combining subcommand parsers, but for atomic parsers as well! For example,
+you can use the `.Or()` combinator to implement mutual exclusion of options.
+
 ### Global Command
 Defining global level parameters is almost identical to defining commands. You start by defining a `record` to hold the parameters, then define its parser.
 ```cs
