@@ -148,7 +148,3 @@ Note you're allowed to only run `.Parse()` on your main parser and handle the re
 - `.Filter(Predicate<T> filter)`: Set a condition on the given value. For example, the filter predicate can
 define a range of accepted values.
 - `.Required()`: makes an option or a parameter required. Flags cannot be required. 
-- `.MultipleValues(uint amount)`: specific to options, allows various values to be passed after the option is
-specified. For example, to accept a range of ports, you can define `--port 20 80` with `.MultipleValues(2)`.
-All passed values must have the same type. The exact `amount` of values must be passed, unless you use a 
-special predefined constant `UNLIMITED`. Then, any amount can be passed, up until the input ends.

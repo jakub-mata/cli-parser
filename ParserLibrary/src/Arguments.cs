@@ -88,28 +88,9 @@ public static partial class Parser
     /// <typeparam name="T">The type which the related string value is cast to.</typeparam>
     public sealed class Option<T> : OptionType<T>
     {
-        /* When a limitless amount of option parameters can be passed. This means all following
-        characters, up until a possible delimeter, is understood to be this option's
-        parameter.
-        */
-        public const ushort LIMITLESS = ushort.MaxValue;
-        private ushort AmountOfValues = 1;
-
         public Option(string name, string alias, string description) : base(name, description, false, alias)
         {
             // TODO: Validate longAlias
-        }
-
-
-        /// <summary>
-        /// Sets the amount of parameters to be expected after the option is declared. Default is 1.
-        /// Only the exact amount is then required.
-        /// </summary>
-        /// <param name="amount">The amount of parameters to expect.</param>
-        public Option<T> SetMultipleValues(ushort amount)
-        {
-            AmountOfValues = amount;
-            return this;
         }
 
         public override Parser<T> Build()
