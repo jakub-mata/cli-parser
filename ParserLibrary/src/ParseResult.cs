@@ -16,5 +16,11 @@ public record ParseSuccess<T>(T Value, string[] RemainingArgs) : ParseResult<T>;
 /// </summary>
 /// <typeparam name="T"></typeparam>
 /// <param name="Error">The fatal error found.</param>
-/// <param name="IsMatchFailure">Whether the parser failed to match any input.</param>
-public record ParseFailure<T>(Error Error, bool IsMatchFailure = false) : ParseResult<T>;
+public record ParseFailure<T>(Error Error) : ParseResult<T>;
+
+/// <summary>
+/// A class representing a state when a parser fails to match user input to expected
+/// values.
+/// </summary>
+/// <typeparam name="T"></typeparam>
+public record MatchFailure<T>() : ParseResult<T>;

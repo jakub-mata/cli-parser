@@ -35,7 +35,7 @@ See [example git command program](./ExampleProgram/src/Program.cs).
 - no attributes and minimal reflection: configuration is done via function composition, removing the need for runtime introspection
 - immutable data: CLI states are represented by `record` classes, which are completely separate from the parsing logic
 - no boilerplate: parsers bind directly to callbacks
-- result-oriented: no clunky `try catch` - parsing does not throw exceptions. Parsing returns a discriminated union (`ParseSuccess` or `ParseFailure`)
+- result-oriented: no clunky `try catch` - parsing does not throw exceptions. Parsing returns a discriminated union (`ParseSuccess`, `ParseFailure`, or `MatchFailure`).
 
 ## API Description
 As mentioned above, *Parser* is inspired by parser combinators. These are higher-order functions accepting parsers as parameters and returning a parser as an output. You build your CLI by stacking parsers on top of each other, sort of like Legos.
@@ -132,9 +132,10 @@ ParseResult result = finalParser.Parse(args);
 finalParser.Run(result);
 ```
 The above-mentioned calls are combinations of two logically separated functions:
-1. `.Parse()` parses command line arguments and returns `ParseResult<Func<int>>`, represented by either `ParseSuccess` or `ParseFailure`. `ParseFailure` contains an attribute `.Errors`, which is a list of `Error` types. You can see
-all of them in [here](./ParserLibrary/src/Errors.cs).
-2. `.Run(Parser<Func<int>>)` accepts the parsed arguments (returned from `Parse()`) and either invokes defined callbacks (in the case of `ParseSuccess`), or displays a parsing error to the console and returns (in the case of `ParseFailure`). It returns an application exit code.
+1. `.Parse()` parses command line arguments and returns `ParseResult<Func<int>>`, represented `ParseSuccess` or `ParseFailure`. `ParseFailure` contains an attribute `.Error`, specifying which parsing error, caused by user input,
+has occured. You can see all of them in [here](./ParserLibrary/src/Errors.cs). If `MatchFailure` is returned, this
+means a parser has failed to match to user input.
+2. `.Run(Parser<Func<int>>)` accepts the parsed arguments (returned from `Parse()`) and either invokes defined callbacks (in the case of `ParseSuccess`), or displays a parsing error to the console and returns (in the case of `ParseFailure` or `MatchFailure`). It returns an application exit code.
 
 Note you're allowed to only run `.Parse()` on your main parser and handle the result or failure yourself.
 
