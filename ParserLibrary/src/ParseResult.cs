@@ -14,7 +14,7 @@ public record ParseSuccess<T>(T Value, string[] RemainingArgs) : ParseResult<T>;
 /// <summary>
 /// A class representing an erroneous parse due to ill-formed user input.
 /// </summary>
-/// <typeparam name="FuncT"></typeparam>
+/// <typeparam name="T"></typeparam>
 /// <param name="Error">The fatal error found.</param>
 /// <param name="IsMatchFailure">Whether the parser failed to match any input.</param>
 public record ParseFailure<T>(Error Error, bool IsMatchFailure = false) : ParseResult<T>;

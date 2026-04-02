@@ -35,7 +35,8 @@ public static partial class Parser
         /// <summary>
         /// A filter to be applied to the parsed value.
         /// </summary>
-        /// <param name="filter">A predicate validating the value. If not passed, a 
+        /// <param name="filter">A predicate validating the value. If a value
+        /// passed at runtime by the user does not pass through the filter,
         /// ParseFailure is returned from the top parser.</param>
         /// <returns>This setting.</returns>
         public Setting<T> SetFilter(Predicate<T> filter)
