@@ -126,7 +126,7 @@ It is important to note that if you use global settings, your callbacks (`RunBui
 accept the global settings as the 1st param and its own as 2nd (`int RunBuild(GlobalSettings gs, BuildSettings bs)`).
 
 ### Running a Parser
-To parse CL arguments and run, you simply call `.ParseAndRun(string[] args)` with `args` (as you receive them from your `Main`) on your top level parser.
+To parse CL arguments and run, you simply call `.Parse(string[] args)` with `args` (as you receive them from your `Main`) on your top level parser. Then you can call `Run()` on the returned result, which either invokes a callback function (in case a parser matches) or displays and error to the user.
 ```cs
 ParseResult result = finalParser.Parse(args);
 finalParser.Run(result);
