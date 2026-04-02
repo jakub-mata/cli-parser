@@ -40,16 +40,6 @@ public sealed class Parser<T> : SelfDescripting
    /// <returns>An exit code.</returns>
    public int Run(ParseResult<T> result) { return 0; }
 
-   /// <summary>
-   /// A convenience function for calling Run(Parse(args)).
-   /// </summary>
-   /// <param name="args">Arguments as-received from Main</param>
-   /// <returns>An exit code</returns>
-   public int ParseAndRun(string[] args)
-   {
-      return Run(Parse(args));
-   }
-
    public ParseResult<object> ParseRaw(string[] args)
    {
       return null;
@@ -58,20 +48,6 @@ public sealed class Parser<T> : SelfDescripting
 
 public static partial class Parser
 {
-   private static string _delimeter = "--";
-   private static readonly Predicate<string> isDelimeterValid = del =>
-   {
-      // TODO: Validate
-      return true;
-   };
-   public static string Delimeter {
-      get => _delimeter;
-      set {
-         if (!isDelimeterValid(value)) throw new InvalidExpressionException("invalid delimeter");
-         _delimeter = value;
-      }
-   }
-
    /// <summary>
    /// Assigns a given inner parser to a specific command. 
    /// </summary>

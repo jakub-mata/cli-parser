@@ -24,7 +24,7 @@ dotnet run --project ExampleProgram
 
 ## Description
 
-Parser is a fast and scalable command line arguments parser for C# applications fitted to a functional programming style. Based on the principles of [parser combinators](https://en.wikipedia.org/wiki/Parser_combinator), *Parser* excells at fast parsing and type safety.
+Parser is a fast and scalable command line arguments parser for C# applications fitted to a functional programming style. Based on the principles of [parser combinators](https://en.wikipedia.org/wiki/Parser_combinator), *Parser* excels at fast parsing and type safety.
 
 
 ## Example Usage
@@ -58,9 +58,8 @@ As you can see, you also define the function to be executed when a given command
 
 Each of your options must have a primitive parser specifying its meaning and usage. *Parser* allows you to create 3 types of settings:
 1. *positional arguments*: they are parsed in the order they are defined. Both `name` and `description` must
-not be empty strings. If positional arguments begin with `-`, they must come after the delimeter.
-By default, that's `--`, but it can be set with `Parser.Delimeter = <your-delimeter>`. Note only non-whitespace ASCII,
-characters, which are not letters or numbers, are allowed. After the delimeter, they must be a space before
+not be empty strings. If positional arguments begin with `-`, they must come after the delimiter.
+By default, that's `--`. After the delimiter, they must be a space before
 following positional arguments.
 ```cs
 // Parser.Argument(string name, string description)
@@ -129,9 +128,10 @@ accept the global settings as the 1st param and its own as 2nd (`int RunBuild(Gl
 ### Running a Parser
 To parse CL arguments and run, you simply call `.ParseAndRun(string[] args)` with `args` (as you receive them from your `Main`) on your top level parser.
 ```cs
-int code = finalParser.ParseAndRun(args); // returns an exit code
+ParseResult result = finalParser.Parse(args);
+finalParser.Run(result);
 ```
-The `.ParseAndRun(string[] args)` method is a shorthand for invoking two methods:
+The above-mentioned calls are combinations of two logically separated functions:
 1. `.Parse()` parses command line arguments and returns `ParseResult<Func<int>>`, represented by either `ParseSuccess` or `ParseFailure`. `ParseFailure` contains an attribute `.Errors`, which is a list of `Error` types. You can see
 all of them in [here](./ParserLibrary/src/Errors.cs).
 2. `.Run(Parser<Func<int>>)` accepts the parsed arguments (returned from `Parse()`) and either invokes defined callbacks (in the case of `ParseSuccess`), or displays a parsing error to the console and returns (in the case of `ParseFailure`). It returns an application exit code.
