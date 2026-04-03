@@ -9,6 +9,8 @@ A command-line argument parser based on parser combinators. Our name is not inno
 - [Build](#build)
 - [Description](#description)
 - [Example Usage](#example-usage)
+    - [Simple greet parser](#simple-greet-parser)
+    - [Complex git command parser](#complex-git-command-parser)
 - [Philosophy](#philosophy)
 - [Limitations](#limitations)
 - [API Description](#api-description)
@@ -47,6 +49,58 @@ dotnet run --project ExampleProgram
 Parser is a fast and scalable command line arguments parser for C# applications fitted to a functional programming style. Based on the principles of [parser combinators](https://en.wikipedia.org/wiki/Parser_combinator), *Parser* excels at fast parsing and type safety.
 
 ## Example Usage
+
+### Simple greet parser
+
+```cs
+using ParserLibrary;
+
+// 1. Define your settings
+public record GreetSettings(string Name, int Count, bool Uppercase);
+
+// 2. Define callback
+static int RunGreet(GreetSettings settings)
+{
+    var greeting = $"Hello, {settings.Name}!";
+    if (settings.Uppercase) greeting = greeting.ToUpper();
+    for (int i = 0; i < settings.Count; i++)
+        Console.WriteLine(greeting);
+    return 0;
+}
+
+// 3. Build primitive parsers
+var nameParser = new Parser.PositionalArgument<string>("name", "Name to greet")
+    .Required()
+    .Build();
+
+var countParser = new Parser.Option<int>("count", "--count", "Number of times to greet")
+    .AddAlias("-n")
+    .Default(1)
+    .Build();
+
+var uppercaseParser = new Parser.Flag("uppercase", "--uppercase", "Print greeting in uppercase")
+    .AddAlias("-u")
+    .Build();
+
+// 4. Compose into a settings parser
+var greetParser = Parser.Map<GreetSettings>(
+    (name, count, uppercase) => new GreetSettings(name, count, uppercase),
+    nameParser,
+    countParser,
+    uppercaseParser
+);
+
+// 5. Parse and run
+var result = greetParser.Parse(args);
+return result switch
+{
+    ParseSuccess<GreetSettings> success => RunGreet(success.Value),
+    ParseFailure<GreetSettings> failure => { Console.Error.WriteLine(failure.Error); return 1; },
+    _ => 1
+};
+```
+
+### Complex git command parser
 
 See [example git command program](./ExampleProgram/src/Program.cs).
 
