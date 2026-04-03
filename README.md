@@ -2,12 +2,31 @@
 
 A command-line argument parser based on parser combinators. Our name is not innovative, our approach is!
 
+## Content
+
+- [Prerequisities](#prerequisites)
+- [Project Structure](#project-structure)
+- [Build](#build)
+- [Description](#description)
+- [Example Usage](#example-usage)
+- [Philosophy](#philosophy)
+- [API Description](#api-description)
+    - [Settings](#settings)
+    - [Primitive parsers](#primitive-parsers)
+    - [Composition](#composition)
+    - [Multicommand parsers](#multicommand-parsers)
+    - [Global Command](#global-command)
+    - [Running a Parser](#running-a-parser)
+    - [Tokenization](#tokenization)
+    - [Builder Pattern](#builder-pattern)
+
 ## Prerequisites
 - .NET 8.0 SDK or higher
 
 ## Project Structure
 - `ParserLibrary/` - The parser library
 - `ExampleProgram/` - Example demonstrating library usage
+- `build/` - Contains build scripts and CI configuration
 
 ## Build
 To build these programs, run:
