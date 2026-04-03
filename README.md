@@ -10,6 +10,7 @@ A command-line argument parser based on parser combinators. Our name is not inno
 - [Description](#description)
 - [Example Usage](#example-usage)
 - [Philosophy](#philosophy)
+- [Limitations](#limitations)
 - [API Description](#api-description)
     - [Settings](#settings)
     - [Primitive parsers](#primitive-parsers)
@@ -45,7 +46,6 @@ dotnet run --project ExampleProgram
 
 Parser is a fast and scalable command line arguments parser for C# applications fitted to a functional programming style. Based on the principles of [parser combinators](https://en.wikipedia.org/wiki/Parser_combinator), *Parser* excels at fast parsing and type safety.
 
-
 ## Example Usage
 
 See [example git command program](./ExampleProgram/src/Program.cs).
@@ -55,6 +55,11 @@ See [example git command program](./ExampleProgram/src/Program.cs).
 - immutable data: CLI states are represented by `record` classes, which are completely separate from the parsing logic
 - no boilerplate: parsers bind directly to callbacks
 - result-oriented: no clunky `try catch` - parsing does not throw exceptions. Parsing returns a discriminated union (`ParseSuccess`, `ParseFailure`, or `MatchFailure`).
+
+## Limitations
+- No support for custom error messages (e.g. you cannot specify a custom error message for a failed filter)
+- Type mismatches between `Option<T>`/`PositionalArgument<T>` and unparsable types are detected at runtime, not compile time
+- `Map()` does not verify at compile time that the number and types of parsers match the factory function — mismatches result in runtime errors
 
 ## API Description
 As mentioned above, *Parser* is inspired by parser combinators. These are higher-order functions accepting parsers as parameters and returning a parser as an output. You build your CLI by stacking parsers on top of each other, sort of like Legos.
