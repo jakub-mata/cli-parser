@@ -70,28 +70,22 @@ public class Program
 
             // Options (require values)
             new Parser.Option<string>("format", "-f", "Specify output format, overriding the TIME environment variable.")
-                .AddAlias("--format")
                 .Build(),
                 
             new Parser.Option<string>("output", "-o", "Do not send the results to stderr, but overwrite the specified file.")
-                .AddAlias("--output")
                 .Build(),
 
             // Flags (Boolean switches)
             new Parser.Flag("portability", "-p", "Use the portable output format.")
-                .AddAlias("--portability")
                 .Build(),
 
             new Parser.Flag("append", "-a", "Do not overwrite but append (used together with -o).")
-                .AddAlias("--append")
                 .Build(),
 
             new Parser.Flag("verbose", "-v", "Give very verbose output about all the program knows about.")
-                .AddAlias("--verbose")
                 .Build(),
 
             new Parser.Flag("version", "-V", "Print version information on standard output, then exit successfully.")
-                .AddAlias("--version")
                 .Build(),
 
             // Positional Arguments

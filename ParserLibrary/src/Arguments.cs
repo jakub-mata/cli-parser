@@ -9,7 +9,7 @@ public static partial class Parser
         protected string Name;
         protected string Description;
         protected bool IsRequired;
-        protected Predicate<T>? Filter;
+        protected Predicate<T>? Validator;
 
         protected Setting(
             string name,
@@ -33,15 +33,15 @@ public static partial class Parser
         }
 
         /// <summary>
-        /// A filter to be applied to the parsed value.
+        /// A validator to be applied to the parsed value.
         /// </summary>
-        /// <param name="filter">A predicate validating the value. If a value
-        /// passed at runtime by the user does not pass through the filter,
+        /// <param name="validator">A predicate validating the value. If a value
+        /// passed at runtime by the user does not pass the validator,
         /// ParseFailure is returned from the top parser.</param>
         /// <returns>This setting.</returns>
-        public Setting<T> SetFilter(Predicate<T> filter)
+        public Setting<T> SetValidator(Predicate<T> validator)
         {
-            Filter = filter;
+            Validator = validator;
             return this;
         }
 
@@ -54,27 +54,39 @@ public static partial class Parser
 
     public abstract class OptionType<T> : Setting<T>
     {
-        Alias Alias;
+        Alias Aliases;
         T? Default;
 
         protected OptionType(
             string name,
             string description,
-            bool isRequired,
-            string alias
+            bool isRequired
         ) : base(name, description, isRequired)
         {
-            Alias = [alias];
+            Aliases = [$"--{name}"];
         }
 
         /// <summary>
-        /// Adds an alias for the optiontype. It must start with either '-' for a short
-        /// option or flag, or '--' for a long option. See README.md.
+        /// Adds a short alias for the option or flag. Must start with '-' followed
+        /// by exactly one non '-' ASCII character (e.g. "-c").
         /// </summary>
-        /// <param name="alias">The alias to be added.</param>
+        /// <param name="alias">The short alias to be added.</param>
         /// <returns>This optiontype</returns>
-        /// <exception cref="System.ArgumentException">When the alias conflics with another.</exception>
-        public OptionType<T> AddAlias(string alias)
+        /// <exception cref="System.ArgumentException">When the alias conflicts with another.</exception>
+        public OptionType<T> AddShortAlias(string alias)
+        {
+            return this;
+        }
+
+        /// <summary>
+        /// Adds a long alias for the option or flag. Must start with '--' followed
+        /// by one non '-' ASCII character and then one or more ASCII characters (e.g. "--config").
+        /// The name is already registered as a long alias automatically.
+        /// </summary>
+        /// <param name="alias">The long alias to be added.</param>
+        /// <returns>This optiontype</returns>
+        /// <exception cref="System.ArgumentException">When the alias conflicts with another.</exception>
+        public OptionType<T> AddLongAlias(string alias)
         {
             return this;
         }
@@ -88,9 +100,13 @@ public static partial class Parser
     /// <typeparam name="T">The type which the related string value is cast to.</typeparam>
     public sealed class Option<T> : OptionType<T>
     {
-        public Option(string name, string alias, string description) : base(name, description, false, alias)
+        public Option(string name, string description) : base(name, description, false)
         {
-            // TODO: Validate longAlias
+        }
+
+        public Option(string name, string shortAlias, string description) : this(name, description)
+        {
+            AddShortAlias(shortAlias);
         }
 
         public override Parser<T> Build()
@@ -105,7 +121,11 @@ public static partial class Parser
     /// </summary>
     public sealed class Flag : OptionType<bool>
     {
-        public Flag(string name, string alias, string description) : base(name, description, false, alias) {}
+        public Flag(string name, string description) : base(name, description, false) {}
+        public Flag(string name, string shortAlias, string description) : this(name, description)
+        {
+            AddShortAlias(shortAlias);
+        }
         public override Parser<bool> Build()
         {
             return null;

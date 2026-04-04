@@ -73,13 +73,13 @@ var nameParser = new Parser.PositionalArgument<string>("name", "Name to greet")
     .Required()
     .Build();
 
-var countParser = new Parser.Option<int>("count", "--count", "Number of times to greet")
-    .AddAlias("-n")
+var countParser = new Parser.Option<int>("count", "Number of times to greet")
+    .AddShortAlias("-n")
     .Default(1)
     .Build();
 
-var uppercaseParser = new Parser.Flag("uppercase", "--uppercase", "Print greeting in uppercase")
-    .AddAlias("-u")
+var uppercaseParser = new Parser.Flag("uppercase", "Print greeting in uppercase")
+    .AddShortAlias("-u")
     .Build();
 
 // 4. Compose into a settings parser
@@ -111,7 +111,7 @@ See [example git command program](./ExampleProgram/src/Program.cs).
 - result-oriented: no clunky `try catch` - parsing does not throw exceptions. Parsing returns a discriminated union (`ParseSuccess`, `ParseFailure`, or `MatchFailure`).
 
 ## Limitations
-- No support for custom error messages (e.g. you cannot specify a custom error message for a failed filter)
+- No support for custom error messages (e.g. you cannot specify a custom error message for a failed validator)
 - Type mismatches between `Option<T>`/`PositionalArgument<T>` and unparsable types are detected at runtime, not compile time
 - `Map()` does not verify at compile time that the number and types of parsers match the factory function — mismatches result in runtime errors
 
@@ -143,14 +143,18 @@ following positional arguments.
 // Parser.Argument(string name, string description)
 var projectPathParser = new Parser.Argument<string>("project_path", "Path to the .csproj file").Build();
 ```
-2. *options*: either short, long, or both. Strings for short options must begin with `-`, followed by exactly one non `-` ASCII character. Long options begin with `--`, followed by one non `-` ASCII character and then by one or more ASCII characters. `-h` and `--help` are reserved and already predefined to display a help description - they must not be overwritten. A help description is also shown when the array of arguments is empty.
+2. *options*: either short, long, or both. The `name` is automatically registered as a long alias (`--name`). Short aliases can be added via `.AddShortAlias()` and additional long aliases via `.AddLongAlias()`. Short options must begin with `-`, followed by exactly one non `-` ASCII character. Long options begin with `--`, followed by one non `-` ASCII character and then by one or more ASCII characters. `-h` and `--help` are reserved and already predefined to display a help description - they must not be overwritten. A help description is also shown when the array of arguments is empty.
 ```cs
-// Parser.Option(string name, string alias, string description)
-var configurationParser = new Parser.Option<string>("configuration", "--config", "Build configuration").AddAlias("-c").Default("Debug").Build(); // string means the provided value is cast to a string
+// Parser.Option(string name, string description)
+var configurationParser = new Parser.Option<string>("configuration", "Build configuration").AddShortAlias("-c").Default("Debug").Build();
+
+// Or equivalently, using the short alias constructor
+// Parser.Option(string name, string shortAlias, string description)
+/var configurationParser = new Parser.Option<string>("configuration", "-c", "Build configuration").Default("Debug").Build();
 ```
 3. *flags*: boolean switches. Their format is identical to an option.
 ```cs
-var noCacheParser = new Parser.Flag("cache", "--no-cache", "Disables build cache").Build();
+var noCacheParser = new Parser.Flag("no-cache", "Disables build cache").Build();
 ```
 The `.Build()` methods must be called to instantiate the parser. As seen in the example, primitive parsers can be assigned a default value using `.Default(T value)`. The complete list of builder methods can be seen in [Builder](#Builder pattern).
 
@@ -226,6 +230,6 @@ Note you're allowed to only run `.Parse()` on your main parser and handle the re
 ### Builder Pattern
 *Options*, *flags*, and *positional arguments* are defined by their constructors. However, additional behaviour can be stacked up using the following builder methods:
 - `.Default(T value)`: sets the default value of an option or a parameter. Types must match.
-- `.Filter(Predicate<T> filter)`: Set a condition on the given value. For example, the filter predicate can
+- `.Validator(Predicate<T> validator)`: Set a condition on the given value. For example, the validator predicate can
 define a range of accepted values.
 - `.Required()`: makes an option or a parameter required. Flags cannot be required. 
