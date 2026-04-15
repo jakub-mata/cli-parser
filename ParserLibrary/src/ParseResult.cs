@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+
+
 namespace ParserLibrary;
 
 public abstract record ParseResult<T>;
@@ -9,7 +12,7 @@ public abstract record ParseResult<T>;
 /// or of a callback function(when returned from SubCommand).</typeparam>
 /// <param name="Value">Parsed settings or callback.</param>
 /// <param name="RemainingArgs">Arguments remaining in the input.</param>
-public record ParseSuccess<T>(T Value, string[] RemainingArgs) : ParseResult<T>;
+public record ParseSuccess<T>(T Value, IReadOnlyList<Internal.Token?> RemainingArgs) : ParseResult<T>;
 
 /// <summary>
 /// A class representing an erroneous parse due to ill-formed user input.

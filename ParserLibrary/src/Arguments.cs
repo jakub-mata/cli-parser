@@ -1,4 +1,10 @@
+using System.Collections.Generic;
+using System;
+using ParserLibrary.Internal;
+using System.Linq;
+
 namespace ParserLibrary;
+
 
 using Alias = HashSet<string>;
 
@@ -10,6 +16,16 @@ public static partial class Parser
         protected string Description;
         protected bool IsRequired;
         protected Predicate<T>? Validator;
+        protected virtual ArgumentMetadata Metadata
+        {
+            get => new ArgumentMetadata(
+                Name,
+                Description,
+                typeof(T).Name,
+                IsRequired,
+                null
+            );
+        }
 
         protected Setting(
             string name,
@@ -54,8 +70,19 @@ public static partial class Parser
 
     public abstract class OptionType<T> : Setting<T>
     {
-        Alias Aliases;
-        T? Default;
+        protected Alias Aliases;
+        protected T? Default;
+
+        protected override ArgumentMetadata Metadata
+        {
+            get => new ArgumentMetadata(
+                Name,
+                Description,
+                typeof(T).Name,
+                IsRequired,
+                Default?.ToString()
+            );
+        }
 
         protected OptionType(
             string name,
@@ -92,6 +119,9 @@ public static partial class Parser
         }
 
         public override abstract Parser<T> Build();
+
+        protected bool DoesNameMatchAlias(OptionToken opt) => Aliases.Contains(opt.Name);
+        protected bool IsDefaultSet() => Default != null;
     }
 
     /// <summary>
@@ -111,8 +141,57 @@ public static partial class Parser
 
         public override Parser<T> Build()
         {
-            return null;
+            Func<IReadOnlyList<Token>, ParseResult<T>> func = (tokens) =>
+            {
+                for (int i = 0; i < tokens.Count; i++)
+                {
+                    if (!DoesTokenMatchOption(tokens[i]))
+                    {
+                        continue;
+                    }
+                    return MatchValue(i, tokens);
+                }
+
+                if (IsRequired)
+                {
+                    return new ParseFailure<T>(new MissingRequired(Name));
+                }
+                return new MatchFailure<T>();
+                    
+            };
+            return new Parser<T>(func, [Metadata]);
         }
+
+        private ParseResult<T> MatchValue(int optIndex, IReadOnlyList<Token> tokens)
+        {
+            
+            if (optIndex + 1 < tokens.Count && tokens[optIndex + 1] is ValueToken val)
+            {
+                try
+                {
+                    T parsedValue = (T)Convert.ChangeType(val.Value, typeof(T));
+                    var remaining = tokens.Where( (_, index) =>
+                        index != optIndex && index != (optIndex + 1)
+                    ).ToArray();
+                    return new ParseSuccess<T>(
+                        parsedValue,
+                        remaining
+                    );
+                }
+                catch (Exception ex)
+                {
+                    return new ParseFailure<T>(new TypeCastError(ex.Message));
+                }
+            }
+            else if (IsDefaultSet())
+            {
+                return new ParseSuccess<T>(Default!, [..tokens.Where( (_, index) => index != optIndex )]);
+            }
+            return new ParseFailure<T>(new MissingRequired(Name));
+        }
+
+        private bool DoesNameMatch(OptionToken opt) => opt.Name == Name || DoesNameMatchAlias(opt);
+        private bool DoesTokenMatchOption(Token token) => token is OptionToken opt && DoesNameMatch(opt);
     };
 
 
@@ -128,8 +207,27 @@ public static partial class Parser
         }
         public override Parser<bool> Build()
         {
-            return null;
+            Func<IReadOnlyList<Token>, ParseResult<bool>> func = (tokens) =>
+            {
+                for (int i = 0; i < tokens.Count; i++)
+                {
+                    if (!DoesTokenMatch(tokens[i]))
+                    {
+                        continue;
+                    }
+                    return new ParseSuccess<bool>(true, [.. tokens.Where( (_, index) => index != i )]);
+                }
+                if (IsRequired) // The current API does allow a required flag
+                {
+                    return new ParseFailure<bool>(new MissingRequired(Name));
+                }
+                return new MatchFailure<bool>();
+            };
+            return new Parser<bool>(func, [Metadata]);
         }
+
+        private bool DoesTokenMatch(Token token) => token is OptionToken opt && DoesNameMatch(opt);
+        private bool DoesNameMatch(OptionToken opt) => opt.Name == Name || DoesNameMatchAlias(opt);
     }
 
     public sealed class PositionalArgument<T> : Setting<T>
@@ -137,7 +235,35 @@ public static partial class Parser
         public PositionalArgument(string name, string description) : base(name, description, false) {}
         public override Parser<T> Build()
         {
-            return null;
+            Func<IReadOnlyList<Token>, ParseResult<T>> func = (tokens) =>
+            {
+                for (int i = 0; i < tokens.Count; i++)
+                {
+                    if (tokens[i] is ValueToken val)
+                    {
+                        return MatchValue(val);    
+                    }
+                }
+                if (IsRequired)
+                {
+                    return new ParseFailure<T>(new MissingRequired(Name));
+                }
+                return new MatchFailure<T>();
+            };
+            return new Parser<T>(func, [Metadata]);
+        }
+
+        private static ParseResult<T> MatchValue(ValueToken val)
+        {
+            try
+            {
+                T parsedValue = (T)Convert.ChangeType(val.Value, typeof(T));
+                return new ParseSuccess<T>(parsedValue, []);
+            }
+            catch (Exception ex)
+            {
+                return new ParseFailure<T>(new TypeCastError(ex.Message));
+            } 
         }
     }
 }

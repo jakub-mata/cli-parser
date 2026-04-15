@@ -1,14 +1,16 @@
 namespace ParserLibrary;
 
-using System.Data;
-using RemainingParams = string[];
+using System;
+using System.Collections.Generic;
+using ParserLibrary.Internal;
+using RemainingParams = System.Collections.Generic.IReadOnlyList<Internal.Token>;
 
 public interface SelfDescripting
 {
    // A list of all metadata for --help
    IReadOnlyList<ArgumentMetadata> Metadata { get; }
    // Reflection bridge
-   public ParseResult<object> ParseRaw(string[] args);
+   public ParseResult<object> ParseRaw(RemainingParams args);
 }
 
 public sealed class Parser<T> : SelfDescripting
@@ -18,7 +20,7 @@ public sealed class Parser<T> : SelfDescripting
 
    public IReadOnlyList<ArgumentMetadata> Metadata { get; }
 
-   internal Parser(Func<string[], ParseResult<T>> parseFunction, IReadOnlyList<ArgumentMetadata> metadata)
+   internal Parser(Func<RemainingParams, ParseResult<T>> parseFunction, IReadOnlyList<ArgumentMetadata> metadata)
    {
       ParseFunction = parseFunction;
       Metadata = metadata;
@@ -40,7 +42,7 @@ public sealed class Parser<T> : SelfDescripting
    /// <returns>An exit code.</returns>
    public int Run(ParseResult<T> result) { return 0; }
 
-   public ParseResult<object> ParseRaw(string[] args)
+   public ParseResult<object> ParseRaw(RemainingParams args)
    {
       return null;
    }
@@ -112,3 +114,8 @@ public static partial class Parser
    {
    }
 };
+
+public interface ITokenizer
+{
+   public IReadOnlyList<Token?> Tokenize();
+}
