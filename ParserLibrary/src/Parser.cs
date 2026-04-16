@@ -215,7 +215,7 @@ public static partial class Parser
       Console.WriteLine($"{meta.Name.PadRight(padding)} {fullDescription}");
    }
 
-   private static bool DoesStartWithCommandName(RemainingParams tokens, string name) => tokens.Count > 0 && tokens[0] is OptionToken opt && opt.Name == name;
+   private static bool DoesStartWithCommandName(RemainingParams tokens, string name) => tokens.Count > 0 && tokens[0] is ValueToken cmd && cmd.Value == name;
 };
 
 public interface ITokenizer
