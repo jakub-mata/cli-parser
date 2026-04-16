@@ -102,6 +102,11 @@ public static partial class Parser
         /// <exception cref="System.ArgumentException">When the alias conflicts with another.</exception>
         public OptionType<T> AddShortAlias(string alias)
         {
+            if (!IsValidShortOption(alias))
+            {
+                throw new FormatException("given alias is not a valid short option");
+            }
+            Aliases.Add(alias);
             return this;
         }
 
@@ -115,6 +120,17 @@ public static partial class Parser
         /// <exception cref="System.ArgumentException">When the alias conflicts with another.</exception>
         public OptionType<T> AddLongAlias(string alias)
         {
+            if (!IsValidLongOption(alias))
+            {
+                throw new FormatException("given alias is not a valid short option");
+            }
+            Aliases.Add(alias);
+            return this;
+        }
+
+        public OptionType<T> AddDefault(T value)
+        {
+            Default = value;
             return this;
         }
 
@@ -122,6 +138,8 @@ public static partial class Parser
 
         protected bool DoesNameMatchAlias(OptionToken opt) => Aliases.Contains(opt.Name);
         protected bool IsDefaultSet() => Default != null;
+        private static bool IsValidShortOption(string name) => name.Length == 2 && name.StartsWith('-') && name[1] != '-';
+        private static bool IsValidLongOption(string name) => name.Length > 2 && name.StartsWith("--") && name[2] != '-';
     }
 
     /// <summary>
@@ -130,14 +148,7 @@ public static partial class Parser
     /// <typeparam name="T">The type which the related string value is cast to.</typeparam>
     public sealed class Option<T> : OptionType<T>
     {
-        public Option(string name, string description) : base(name, description, false)
-        {
-        }
-
-        public Option(string name, string shortAlias, string description) : this(name, description)
-        {
-            AddShortAlias(shortAlias);
-        }
+        public Option(string name, string description) : base(name, description, false) {}
 
         public override Parser<T> Build()
         {
