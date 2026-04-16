@@ -29,14 +29,11 @@ public static class ParserExtensions
 
             // MatchFailure
             var secondResult = second.ParseRaw(tokens);
-            return secondResult switch
-            {
-                ParseSuccess<object> s => new ParseSuccess<T>((T)s.Value, s.RemainingArgs),
-                ParseFailure<object> f => new ParseFailure<T>(f.Error),
-                MatchFailure<object> _ => new MatchFailure<T>(),
-                _ => throw new Exception($"Unknown return type: {secondResult}")
-            };
-
+            return secondResult.Match<ParseResult<T>>(
+                onSuccess: (value, remaining) => new ParseSuccess<T>((T)value, remaining),
+                onFailure: (error) => new ParseFailure<T>(error),
+                onMatchFailure: () => new MatchFailure<T>()
+            );
         };
 
         var combinedMeta = first.Metadata.Concat(second.Metadata).ToList();
