@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ParserLibrary.Internal;
-
+using System.Linq;
 
 namespace ParserLibrary;
 
@@ -29,6 +29,7 @@ public record ParseSuccess<T>(T Value, IReadOnlyList<Internal.Token> RemainingAr
         Func<T, IReadOnlyList<Token>, TOut> onSuccess,
         Func<Error, TOut> onFailure,
         Func<TOut> onMatchFailure) => onSuccess(Value, RemainingArgs);
+    public string[] GetRemainingArgs() => [.. RemainingArgs.Select(t => t.RawValue)];
 }
 
 /// <summary>
