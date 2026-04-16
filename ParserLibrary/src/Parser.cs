@@ -2,6 +2,7 @@ namespace ParserLibrary;
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using ParserLibrary.Internal;
 using RemainingParams = System.Collections.Generic.IReadOnlyList<Internal.Token>;
 
@@ -32,20 +33,15 @@ public sealed class Parser<T> : SelfDescripting
    /// <param name="args">Arguments as-received from Main</param>
    /// <returns>A ParseResult containing the callback to execute upon success
    /// or a list of errors upon failure.</returns>
-   public ParseResult<T> Parse(string[] args) => ParseFunction(args);
+   public ParseResult<T> Parse(string[] args) => Parse(args, new CLTokenizerFactory());   
 
-   /// <summary>
-   /// Runs the callback function returned from Parse upon success, displays --help
-   /// and prints errors upon failure.
-   /// </summary>
-   /// <param name="result">The result returned from .Parse()</param>
-   /// <returns>An exit code.</returns>
-   public int Run(ParseResult<T> result) { return 0; }
-
-   public ParseResult<object> ParseRaw(RemainingParams args)
+   public ParseResult<T> Parse(string[] args, TokenizerFactory tokenizerFactory)
    {
-      return null;
+      RemainingParams tokens = tokenizerFactory.GetTokenizer(args).Tokenize();
+      return ParseFunction(tokens);
    }
+   public ParseResult<object> ParseRaw(RemainingParams args) => ParseFunction(args).Objectify();
+
 }
 
 public static partial class Parser
@@ -67,7 +63,25 @@ public static partial class Parser
       string description
    )
    {
-      return null;
+      ParseResult<Func<TGlobal, int>> func(RemainingParams tokens)
+      {
+         if (!DoesStartWithCommandName(tokens, name))
+         {
+               return new MatchFailure<Func<TGlobal, int>>();
+         }
+
+         var remaining = tokens.Skip(1).ToList();
+         var result = innerParser.ParseRaw(remaining);
+         return result.Match<ParseResult<Func<TGlobal, int>>>(
+            onSuccess: (value, remaining) => new ParseSuccess<Func<TGlobal, int>>(
+               global => callback(global, (TSpecific)value),
+               remaining
+            ),
+            onFailure: (Error error) => new ParseFailure<Func<TGlobal, int>>(error),
+            onMatchFailure: () => new ParseFailure<Func<TGlobal, int>>(new MissingRequired($"Invalid arguments for subcommand '{name}'"))
+         );
+      }
+      return new Parser<Func<TGlobal, int>>(func, innerParser.Metadata);
    }
 
    /// <summary>
@@ -86,7 +100,27 @@ public static partial class Parser
       string description
    )
    {
-      return null;
+      ParseResult<Func<int>> func(RemainingParams tokens)
+      {
+         if (!DoesStartWithCommandName(tokens, name))
+         {
+            return new MatchFailure<Func<int>>();
+         }
+
+         var remainingTokens = tokens.Skip(1).ToList();
+         var result = innerParser.ParseRaw(remainingTokens);
+
+         return result.Match<ParseResult<Func<int>>>(
+            onSuccess: (value, remaining) => new ParseSuccess<Func<int>>(
+               () => callback((TSpecific)value),
+               remaining
+            ),
+            onFailure: (Error error) => new ParseFailure<Func<int>>(error),
+            onMatchFailure: () => new ParseFailure<Func<int>>(new MissingRequired($"Invalid arguments for subcommand '{name}'"))
+         );
+      }
+
+        return new Parser<Func<int>>(func, innerParser.Metadata);
    }
 
    /// <summary>
@@ -102,7 +136,27 @@ public static partial class Parser
       Parser<TGlobal> globalParser
    )
    {
-      return null;
+      ParseResult<Func<int>> func(RemainingParams tokens)
+      {
+         var globalResult = globalParser.ParseRaw(tokens);
+         if (globalResult is ParseFailure<TGlobal> gf)
+         {
+            return new ParseFailure<Func<int>>(gf.Error);
+         }
+         var remaining = globalResult is ParseSuccess<object> ps ? ps.RemainingArgs : tokens;
+
+         var routerResult = commandRouter.ParseRaw(remaining);
+         return routerResult.Match<ParseResult<Func<int>>>(
+            onSuccess: (value, remaining) => new ParseSuccess<Func<int>>(
+               () => ((Func<TGlobal, int>)value)((TGlobal)value), 
+               remaining),
+            onFailure: (error) => new ParseFailure<Func<int>>(error),
+            onMatchFailure: () => new MatchFailure<Func<int>>()
+         );
+      }
+
+      var combinedMeta = globalParser.Metadata.Concat(commandRouter.Metadata).ToList();
+      return new Parser<Func<int>>(func, combinedMeta);
    }
    
    /// <summary>
@@ -112,10 +166,59 @@ public static partial class Parser
    /// <param name="parser">The parser who's information is to be displayed.</param>
    public static void PrintHelp<T>(Parser<T> parser)
    {
+      Console.WriteLine($"Usage: [options] [arguments]");
+      Console.WriteLine();
+
+      var options = parser.Metadata.Where(m => m.Name.StartsWith("-")).ToList();
+      var args = parser.Metadata.Where(m => !m.Name.StartsWith("-")).ToList();
+
+      int maxNameLength = parser.Metadata.Count > 0 ? parser.Metadata.Max(m => m.Name.Length) + 4 : 0;
+      DisplayArgs(args, maxNameLength);
+      Console.WriteLine();
+      DisplayOptions(options, maxNameLength);
    }
+
+   private static void DisplayOptions(List<ArgumentMetadata> options, int maxNameLength)
+   {
+      if (options.Count == 0)
+      {
+         return;
+      }
+
+      Console.WriteLine("Options:");
+      foreach (var option in options)
+      {
+         PrintRow(option, maxNameLength);
+      }
+      Console.WriteLine($"{"-h, --help".PadRight(maxNameLength)} Show help and usage information");
+   }
+
+   private static void DisplayArgs(List<ArgumentMetadata> args, int maxNameLength)
+   {
+      if (args.Count == 0)
+      {
+         return;
+      }
+      Console.WriteLine("Arguments:");
+      foreach (var arg in args)
+      {
+         PrintRow(arg, maxNameLength);
+      }
+   }
+
+   private static void PrintRow(ArgumentMetadata meta, int padding)
+   {
+      var requiredText = meta.IsRequired ? "(Required)" : "";
+      var defaultText = meta.DefaultValue != null ? $"[Default: {meta.DefaultValue}]" : "";
+
+      var fullDescription = $"{meta.Description} {requiredText} {defaultText}".Trim();
+      Console.WriteLine($"{meta.Name.PadRight(padding)} {fullDescription}");
+   }
+
+   private static bool DoesStartWithCommandName(RemainingParams tokens, string name) => tokens.Count > 0 && tokens[0] is OptionToken opt && opt.Name == name;
 };
 
 public interface ITokenizer
 {
-   public IReadOnlyList<Token?> Tokenize();
+   public IReadOnlyList<Token> Tokenize();
 }

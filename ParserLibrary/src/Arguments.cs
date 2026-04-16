@@ -241,7 +241,7 @@ public static partial class Parser
                 {
                     if (tokens[i] is ValueToken val)
                     {
-                        return MatchValue(val);    
+                        return MatchValue(val, tokens.Where((_, index) => index != i).ToList());    
                     }
                 }
                 if (IsRequired)
@@ -253,12 +253,12 @@ public static partial class Parser
             return new Parser<T>(func, [Metadata]);
         }
 
-        private static ParseResult<T> MatchValue(ValueToken val)
+        private static ParseResult<T> MatchValue(ValueToken val, List<Token> remaining)
         {
             try
             {
                 T parsedValue = (T)Convert.ChangeType(val.Value, typeof(T));
-                return new ParseSuccess<T>(parsedValue, []);
+                return new ParseSuccess<T>(parsedValue, remaining);
             }
             catch (Exception ex)
             {

@@ -10,7 +10,7 @@ namespace ParserLibrary.Internal;
 /// <param name="rules">ITokenRule rules</param>
 public class CLTokenizer(string[] args, IReadOnlyList<ITokenRule> rules) : ITokenizer
 {
-    public IReadOnlyList<Token?> Tokenize()
+    public IReadOnlyList<Token> Tokenize()
     {
         List<Token> tokens = [];
         foreach (string arg in args)
@@ -30,4 +30,18 @@ public class CLTokenizer(string[] args, IReadOnlyList<ITokenRule> rules) : IToke
     }
 
     private readonly TokenizerContext context = new();
+}
+
+internal class CLTokenizerFactory : TokenizerFactory
+{
+    public override ITokenizer GetTokenizer(string[] args)
+    {
+        return new CLTokenizer(args, [
+            new TerminatorRule(),
+            new TerminatedValueRule(),
+            new LongOptionRule(),
+            new ShortOptionRule(),
+            new FallbackRule()
+        ]);
+    }
 }
