@@ -88,7 +88,7 @@ public static partial class Parser
             string name,
             string description,
             bool isRequired
-        ) : base(name, description, isRequired)
+        ) : base($"--{name}", description, isRequired)
         {
             Aliases = [$"--{name}"];
         }
@@ -150,6 +150,11 @@ public static partial class Parser
     {
         public Option(string name, string description) : base(name, description, false) {}
 
+        public Option(string name, string shortAlias, string description) : base(name, description, false)
+        {
+            AddShortAlias(shortAlias);
+        }
+
         public override Parser<T> Build()
         {
             Func<IReadOnlyList<Token>, ParseResult<T>> func = (tokens) =>
@@ -166,6 +171,11 @@ public static partial class Parser
                 if (IsRequired)
                 {
                     return new ParseFailure<T>(new MissingRequired(Name));
+                }
+
+                if (IsDefaultSet())
+                {
+                    return new ParseSuccess<T>(Default!, tokens);
                 }
                 return new MatchFailure<T>();
                     
@@ -194,10 +204,6 @@ public static partial class Parser
                     return new ParseFailure<T>(new TypeCastError(ex.Message));
                 }
             }
-            else if (IsDefaultSet())
-            {
-                return new ParseSuccess<T>(Default!, [..tokens.Where( (_, index) => index != optIndex )]);
-            }
             return new ParseFailure<T>(new MissingRequired(Name));
         }
 
@@ -212,7 +218,7 @@ public static partial class Parser
     public sealed class Flag : OptionType<bool>
     {
         public Flag(string name, string description) : base(name, description, false) {}
-        public Flag(string name, string shortAlias, string description) : this(name, description)
+        public Flag(string name, string shortAlias, string description) : base(name, description, false)
         {
             AddShortAlias(shortAlias);
         }

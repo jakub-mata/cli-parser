@@ -3,6 +3,7 @@ namespace ParserLibrary;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 
 public static partial class Parser
 {
@@ -16,28 +17,37 @@ public static partial class Parser
     public static Parser<TResult> Map<TResult>(
         Delegate factory,
         params SelfDescripting[] parsers 
-    )
+    ) => Map<TResult>(factory, new PositionalLastStrategy(), parsers);
+
+    public static Parser<TResult> Map<TResult>(
+        Delegate factory,
+        IParserSortStrategy sortStrategy,
+        params SelfDescripting[] parsers)
     {
         Func<IReadOnlyList<Internal.Token>, ParseResult<TResult>> func = (tokens) =>
         {
             var parsedValues = new object[parsers.Length];
             var currentTokens = tokens;
-            for (int i = 0; i < parsers.Length; i++)
+            var executionOrder = sortStrategy.Sort(parsers).ToList();
+            foreach (var indexed in executionOrder)
             {
-                var result = parsers[i].ParseRaw(currentTokens);
-                switch (result)
+                var earlyExit = indexed.Parser.ParseRaw(currentTokens).Match<ParseResult<TResult>?>(
+                    onSuccess: (value, rem) =>
+                    {
+                        parsedValues[indexed.OriginalIndex] = value;
+                        currentTokens = rem;
+                        return null;
+                    },
+                    onFailure: err => new ParseFailure<TResult>(err),
+                    onMatchFailure: () =>
+                    {
+                        parsedValues[indexed.OriginalIndex] = null;
+                        return null;
+                    }
+                );
+                if (earlyExit != null)
                 {
-                    case ParseFailure<object> failure:
-                        return new ParseFailure<TResult>(failure.Error);
-                    case MatchFailure<object> _:
-                        parsedValues[i] = null;
-                        break;
-                    case ParseSuccess<object> success:
-                        parsedValues[i] = success.Value;
-                        currentTokens = success.RemainingArgs;
-                        break;
-                    default:
-                        throw new Exception($"Unknown return type: {result}");
+                    return earlyExit;
                 }
             }
             return FeedSettings<TResult>(factory, currentTokens, parsedValues);
