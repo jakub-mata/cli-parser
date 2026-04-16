@@ -4,21 +4,25 @@ namespace GnuTime;
 
 // The record holding settings of the time command
 public record struct TimeSettings(
-    string Format,
+    string? Format,
     bool Portability,
-    string Output,
+    string? Output,
     bool Append,
     bool Verbose,
     bool Version,
-    string Command,
-    string[] CommandArgs
+    string? Command,
+    string[]? CommandArgs
 );
 
 public class Program
 {
     // Callback for when the time command is parsed
-    public static int RunTime(TimeSettings settings)
+    public static int RunTime(TimeSettings settings, string[]? args)
     {
+      if (args == null)
+      {
+            settings.CommandArgs = args;
+      }
       // Handle standard exit flags
       if (settings.Version)
       {
@@ -65,8 +69,8 @@ public class Program
     {
         return Parser.Map<TimeSettings>(
             // The factory delegate that binds parsed values to our record
-            (string format, bool portability, string output, bool append, bool verbose, bool version, string command, string[] cmdArgs) => 
-                new TimeSettings(format, portability, output, append, verbose, version, command, cmdArgs),
+            (string format, bool portability, string output, bool append, bool verbose, bool version, string command) => 
+                new TimeSettings(format, portability, output, append, verbose, version, command, null),
 
             // Options (require values)
             new Parser.Option<string>("format", "-f", "Specify output format, overriding the TIME environment variable.")
@@ -91,10 +95,6 @@ public class Program
             // Positional Arguments
             new Parser.PositionalArgument<string>("command", "The command to be timed.")
                 .Required()
-                .Build(),
-
-            // Assuming the parser natively maps remaining trailing arguments to an array
-            new Parser.PositionalArgument<string[]>("arguments", "Arguments to pass to the command.")
                 .Build()
         );
     }
@@ -106,7 +106,7 @@ public class Program
         // Execute and Pattern Match (no subcommands needed)
         return parser.Parse(args) switch
         {
-            ParseSuccess<TimeSettings> success => RunTime(success.Value),
+            ParseSuccess<TimeSettings> success => RunTime(success.Value, success.GetRemainingArgs()),
             ParseFailure<TimeSettings> failure => HandleErrors(failure),
             _ => throw new Exception("Unknown return type")
         };
