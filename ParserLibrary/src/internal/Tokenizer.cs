@@ -23,6 +23,7 @@ public class CLTokenizer(string[] args, IReadOnlyList<ITokenRule> rules) : IToke
                     {
                         tokens.Add(token);
                     }
+                    break;
                 }
             }
         }
