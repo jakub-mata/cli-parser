@@ -67,22 +67,22 @@ public class Program
     {
         // Defining primitive parsers
         var showOpt = new Parser.Flag("show", "-s", "Show current NUMA policy.")
-            .AddAlias("--show").Build();
+            .AddLongAlias("--show").Build();
 
         var hwOpt = new Parser.Flag("hardware", "-H", "Print hardware configuration.")
-            .AddAlias("--hardware").Build();
+            .AddLongAlias("--hardware").Build();
 
         var memOpt = new Parser.Option<string>("membind", "-m", "Allocate memory from given nodes only.")
-            .AddAlias("--membind").SetFilter(IsValidNodeList).Build();
+            .AddLongAlias("--membind").SetValidator(IsValidNodeList).Build();
 
         var prefOpt = new Parser.Option<string>("preferred", "-p", "Prefer memory allocations from given node.")
-            .AddAlias("--preferred").SetFilter(IsValidNodeList).Build();
+            .AddLongAlias("--preferred").SetValidator(IsValidNodeList).Build();
 
         var intOpt = new Parser.Option<string>("interleave", "-i", "Interleave memory allocation across given nodes.")
-            .AddAlias("--interleave").SetFilter(IsValidNodeList).Build();
+            .AddLongAlias("--interleave").SetValidator(IsValidNodeList).Build();
 
         var physOpt = new Parser.Option<string>("physcpubind", "-C", "Run on given CPUs only.")
-            .AddAlias("--physcpubind").SetFilter(IsValidNodeList).Build();
+            .AddLongAlias("--physcpubind").SetValidator(IsValidNodeList).Build();
 
         var cmdArg = new Parser.PositionalArgument<string>("command", "Command to run.")
             .Required().Build();
@@ -155,10 +155,7 @@ public class Program
 
     private static int HandleErrors(ParseFailure<NumactlSettings> failure)
     {
-        foreach (var error in failure.Errors)
-        {
-            Console.WriteLine($"numactl: {error.Message}");
-        }
+        Console.WriteLine($"numactl: {failure.Error.Message}");
 
         Console.WriteLine("Try 'numactl --help' for more information.");
         return 1;

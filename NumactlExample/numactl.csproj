@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\ParserLibrary\ParserLibrary.csproj" />
+    <ProjectReference Include="..\ParserLibrary\src\ParserLibrary.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

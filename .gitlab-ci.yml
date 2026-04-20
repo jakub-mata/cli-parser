@@ -1,0 +1,22 @@
+image:
+  name: mcr.microsoft.com/dotnet/sdk:10.0
+  
+
+
+stages:
+  - build
+  - test
+
+build:
+  stage: build
+  script:
+    - dotnet restore
+    - dotnet build ParserLibrary/tests/ParserLibrary.Tests.csproj 
+
+test:
+  stage: test
+  script:
+    - dotnet restore
+    - dotnet test ParserLibrary/tests/ParserLibrary.Tests.csproj 
+  needs:
+    - build

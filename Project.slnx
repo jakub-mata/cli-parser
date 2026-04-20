@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/NumactlExample/">
+    <Project Path="NumactlExample/numactl.csproj" />
+  </Folder>
+  <Folder Name="/ParserLibrary/" />
+  <Folder Name="/ParserLibrary/src/">
+    <Project Path="ParserLibrary/src/ParserLibrary.csproj" />
+  </Folder>
+  <Folder Name="/ParserLibrary/tests/">
+    <Project Path="ParserLibrary/tests/ParserLibrary.Tests.csproj" />
+  </Folder>
+  <Project Path="ExampleProgram/ExampleProgram.csproj" />
+</Solution>

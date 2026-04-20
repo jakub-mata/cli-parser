@@ -1,0 +1,18 @@
+ Project.sln                                      |   24 -----
+ b/.gitlab-ci.yml                                 |   22 +++++
+ b/ExampleProgram/ExampleProgram.csproj           |    1 
+ b/NumactlExample/Program.cs                      |   10 !!
+ b/NumactlExample/numactl.csproj                  |    1 
+ b/ParserLibrary/src/ParserLibrary.csproj         |    1 
+ b/ParserLibrary/tests/FlagPositionalTests.cs     |   37 ++++++++
+ b/ParserLibrary/tests/InvalidInputTests.cs       |   33 +++++++
+ b/ParserLibrary/tests/OptionAliasTests.cs        |   86 ++++++++++++++++++++
+ b/ParserLibrary/tests/OptionConstructorTests.cs  |   31 +++++++
+ b/ParserLibrary/tests/OptionValidationTests.cs   |   71 +++++++++++++++++
+ b/ParserLibrary/tests/ParserLibrary.Tests.csproj |   28 ++++++
+ b/ParserLibrary/tests/ParserMapTests.cs          |   61 ++++++++++++++
+ b/ParserLibrary/tests/ParserParseTests.cs        |   95 +++++++++++++++++++++++
+ b/ParserLibrary/tests/SettingsTests.cs           |   39 +++++++++
+ b/ParserLibrary/tests/ValidatorTypeTests.cs      |   71 +++++++++++++++++
+ b/Project.slnx                                   |   13 +++
+ 17 files changed, 587 insertions(+), 27 deletions(-), 10 modifications(!)

@@ -10,7 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ParserLibrary\ParserLibrary.csproj" />
+    <ProjectReference Include="..\ParserLibrary\src\ParserLibrary.csproj" />
   </ItemGroup>
 
 </Project>
