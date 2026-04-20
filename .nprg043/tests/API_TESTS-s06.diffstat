@@ -1,0 +1,12 @@
+ .gitlab-ci.yml                                 |   20 ++
+ ParserLibrary.Tests/ErrorHandlingTests.cs      |   67 ++++++++
+ ParserLibrary.Tests/NestedSubcommandsTests.cs  |   99 ++++++++++++
+ ParserLibrary.Tests/OptionParameterTests.cs    |  170 +++++++++++++++++++++
+ ParserLibrary.Tests/OptionParsingTests.cs      |  122 +++++++++++++++
+ ParserLibrary.Tests/ParserConfigTests.cs       |   97 ++++++++++++
+ ParserLibrary.Tests/ParserLibrary.Tests.csproj |   27 +++
+ ParserLibrary.Tests/PlainArgumentTests.cs      |  134 ++++++++++++++++
+ ParserLibrary.Tests/RunTests.cs                |   50 ++++++
+ ParserLibrary.Tests/TypeValidationTests.cs     |  198 +++++++++++++++++++++++++
+ Project.sln                                    |   15 +
+ 11 files changed, 999 insertions(+)
