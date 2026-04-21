@@ -134,12 +134,22 @@ public static partial class Parser
             return this;
         }
 
-        public override abstract Parser<T> Build();
+        public override Parser<T> Build()
+        {
+            if (!ValidateAliases())
+            {
+                throw new FormatException("at least one of the aliases is neither a short nor a long option");
+            }
+            return BuildImpl();
+        }
+
+        protected abstract Parser<T> BuildImpl();
 
         protected bool DoesNameMatchAlias(OptionToken opt) => Aliases.Contains(opt.Name);
         protected bool IsDefaultSet() => Default != null;
         private static bool IsValidShortOption(string name) => name.Length == 2 && name.StartsWith('-') && name[1] != '-';
         private static bool IsValidLongOption(string name) => name.Length > 2 && name.StartsWith("--") && name[2] != '-';
+        private bool ValidateAliases() => Aliases.Any(alias => IsValidLongOption(alias) || IsValidShortOption(alias));
     }
 
     /// <summary>
@@ -155,7 +165,7 @@ public static partial class Parser
             AddShortAlias(shortAlias);
         }
 
-        public override Parser<T> Build()
+        protected override Parser<T> BuildImpl()
         {
             Func<IReadOnlyList<Token>, ParseResult<T>> func = (tokens) =>
             {
@@ -222,7 +232,7 @@ public static partial class Parser
         {
             AddShortAlias(shortAlias);
         }
-        public override Parser<bool> Build()
+        protected override Parser<bool> BuildImpl()
         {
             Func<IReadOnlyList<Token>, ParseResult<bool>> func = (tokens) =>
             {
