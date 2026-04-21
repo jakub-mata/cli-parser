@@ -1,0 +1,20 @@
+image: mcr.microsoft.com/dotnet/sdk:8.0
+
+stages:
+  - build
+  - test
+
+build_job:
+  stage: build
+  script:
+    - dotnet build --configuration Release
+  artifacts:
+    paths:
+      - "**/bin/Release/"
+
+test_job:
+  stage: test
+  dependencies:
+    - build_job
+  script:
+    - dotnet test --no-build --configuration Release
