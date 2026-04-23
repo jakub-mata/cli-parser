@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Data;
+using System.Linq;
 
 namespace ParserLibrary.Internal;
 
@@ -12,22 +14,21 @@ public class CLTokenizer(string[] args, IReadOnlyList<ITokenRule> rules) : IToke
 {
     public IReadOnlyList<Token> Tokenize()
     {
-        List<Token> tokens = [];
-        foreach (string arg in args)
-        {
-            foreach (ITokenRule rule in rules)
-            {
-                if (rule.TryTokenize(arg, context, out IEnumerable<Token> nextTokens))
-                {
-                    foreach (Token token in nextTokens)
-                    {
-                        tokens.Add(token);
-                    }
-                    break;
-                }
-            }
-        }
-        return tokens;
+        return args
+            .AsEnumerable()
+            .Aggregate(
+                new List<Token>(),
+                (tokens, arg) => tokens
+                    .Concat(TokenizeArg(arg))
+                    .ToList()
+        );
+    }
+
+    private IReadOnlyList<Token> TokenizeArg(string arg)
+    {
+        var matchedRule = rules.First(r => r.TryTokenize(arg, context, out IEnumerable<Token> _));
+        _ = matchedRule.TryTokenize(arg, context, out IEnumerable<Token> tokens);
+        return [.. tokens];
     }
 
     private readonly TokenizerContext context = new();

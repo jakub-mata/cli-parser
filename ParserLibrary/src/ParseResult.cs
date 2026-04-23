@@ -24,7 +24,7 @@ public abstract record ParseResult<T>
 /// <param name="RemainingArgs">Arguments remaining in the input.</param>
 public record ParseSuccess<T>(T Value, IReadOnlyList<Internal.Token> RemainingArgs) : ParseResult<T>
 {
-    internal override ParseResult<object> Objectify() => new ParseSuccess<object>(Value, RemainingArgs);
+    internal override ParseResult<object> Objectify() => new ParseSuccess<object>(Value!, RemainingArgs);
     internal override TOut Match<TOut>(
         Func<T, IReadOnlyList<Token>, TOut> onSuccess,
         Func<Error, TOut> onFailure,

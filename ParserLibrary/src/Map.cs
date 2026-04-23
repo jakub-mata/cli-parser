@@ -29,6 +29,9 @@ public static partial class Parser
             var parsedValues = new object[parsers.Length];
             var currentTokens = tokens;
             var executionOrder = sortStrategy.Sort(parsers).ToList();
+
+            // TODO: I'm not really sure how to easily invert this so the business logic
+            // is not inside the loop. Pls help.
             foreach (var indexed in executionOrder)
             {
                 var earlyExit = indexed.Parser.ParseRaw(currentTokens).Match<ParseResult<TResult>?>(
@@ -41,7 +44,7 @@ public static partial class Parser
                     onFailure: err => new ParseFailure<TResult>(err),
                     onMatchFailure: () =>
                     {
-                        parsedValues[indexed.OriginalIndex] = null;
+                        parsedValues[indexed.OriginalIndex] = null!;
                         return null;
                     }
                 );

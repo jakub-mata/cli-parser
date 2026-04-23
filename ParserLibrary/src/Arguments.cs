@@ -172,72 +172,95 @@ public static partial class Parser
         {
             Func<IReadOnlyList<Token>, ParseResult<T>> func = (tokens) =>
             {
-                for (int i = 0; i < tokens.Count; i++)
+                int index = 0;
+                if (FindMatch(tokens, IsShortGroupTokenMatch, ref index))
                 {
-                    if (IsShortGroupTokenMatch(tokens[i]))
-                    {
-                        var sg = (ShortGroupToken)tokens[i];
-                        var matchedAlias = Aliases.First(alias => sg.Characters.StartsWith(alias[1..]));
-                        if (matchedAlias.Length == sg.RawValue.Length)
-                        {
-                            return MatchValue(i, tokens);
-                        }
-                        var stringValue = sg.Characters[matchedAlias.Length..];
-                        try
-                        {
-                            T parsedValue = (T)Convert.ChangeType(stringValue, typeof(T));
-                            var remaining = tokens.Where((_, index) => index != i).ToList();
-                            return new ParseSuccess<T>(parsedValue, remaining);
-                        }
-                        catch (Exception ex)
-                        {
-                            return new ParseFailure<T>(new TypeCastError(ex.Message));
-                        }
-                    }
-
-                    if (IsOptionMatch(tokens[i]))
-                    {
-                        return MatchValue(i, tokens);
-                    }
+                    return MatchThisOrNextValue(index, tokens);
                 }
 
-                if (IsRequired)
+                if (FindMatch(tokens, IsOptionMatch, ref index))
                 {
-                    return new ParseFailure<T>(new MissingRequired(Name));
+                    return MatchNextValue(index, tokens);
                 }
 
-                if (IsDefaultSet())
-                {
-                    return new ParseSuccess<T>(Default!, tokens);
-                }
-                return new MatchFailure<T>();
-                    
+                return HandleFallThrough(tokens);                    
             };
             return new Parser<T>(func, [Metadata]);
         }
 
-        private ParseResult<T> MatchValue(int optIndex, IReadOnlyList<Token> tokens)
-        {    
-            if (optIndex + 1 < tokens.Count)
+        private ParseResult<T> HandleFallThrough(IReadOnlyList<Token> tokens)
+        { 
+            if (IsRequired) 
             {
-                try
-                {
-                    Token val = tokens[optIndex + 1];
-                    T parsedValue = (T)Convert.ChangeType(val.RawValue, typeof(T));
-                    var remaining = tokens.Where( (_, index) =>
-                        index != optIndex && index != (optIndex + 1)
-                    ).ToArray();
-                    return new ParseSuccess<T>(
-                        parsedValue,
-                        remaining
-                    );
-                }
-                catch (Exception ex)
-                {
-                    return new ParseFailure<T>(new TypeCastError(ex.Message));
-                }
+                return new ParseFailure<T>(new MissingRequired(Name));
             }
-            return new ParseFailure<T>(new MissingRequired(Name));
+
+            if (IsDefaultSet())
+            {
+                return new ParseSuccess<T>(Default!, tokens);
+            }
+            return new MatchFailure<T>();
+        }
+
+        private static bool FindMatch(IReadOnlyList<Token> tokens, Predicate<Token> condition, ref int index)
+        {
+            index = tokens
+                .TakeWhile(token => !condition(token))
+                .Count();
+            return !(index == tokens.Count);
+        }
+
+        private ParseResult<T> MatchNextValue(int optIndex, IReadOnlyList<Token> tokens)
+        {   
+            if (optIndex + 1 >= tokens.Count)
+            {
+                return new ParseFailure<T>(new MissingRequired(Name));
+            }
+
+            try
+            {
+                Token val = tokens[optIndex + 1];
+                T parsedValue = (T)Convert.ChangeType(val.RawValue, typeof(T));
+                var remaining = tokens.Where( (_, index) =>
+                    index != optIndex && index != (optIndex + 1)
+                ).ToArray();
+                return new ParseSuccess<T>(
+                    parsedValue,
+                    remaining
+                );
+            }
+            catch (Exception ex)
+            {
+                return new ParseFailure<T>(new TypeCastError(ex.Message));
+            }
+        }
+
+        private ParseResult<T> MatchThisOrNextValue(int optIndex, IReadOnlyList<Token> tokens)
+        {
+
+            var sg = (ShortGroupToken)tokens[optIndex];
+            var matchedAlias = Aliases.First(alias => sg.Characters.StartsWith(alias[1..]));
+
+            // If consumed the entire string, it is just a regular short option
+            // whose value ought to follow in the next arg
+            if (matchedAlias.Length == sg.RawValue.Length)
+            {
+                return MatchNextValue(optIndex, tokens);
+            }
+
+            // Otherwise, the compact notation has been used and the value
+            // is contained within this current token
+            var stringValue = sg.Characters[matchedAlias.Length..];
+            try
+            {
+                T parsedValue = (T)Convert.ChangeType(stringValue, typeof(T));
+                var remaining = tokens.Where((_, index) => index != optIndex).ToList();
+                return new ParseSuccess<T>(parsedValue, remaining);
+            }
+            catch (Exception ex)
+            {
+                return new ParseFailure<T>(new TypeCastError(ex.Message));
+            }
         }
 
         private bool IsOptionMatch(Token token) => token is OptionToken opt && DoesNameMatchAlias(opt)
@@ -308,13 +331,13 @@ public static partial class Parser
         {
             Func<IReadOnlyList<Token>, ParseResult<T>> func = (tokens) =>
             {
-                for (int i = 0; i < tokens.Count; i++)
+                var match = tokens.FirstOrDefault(token => token is ValueToken);
+                if (match != null)
                 {
-                    if (tokens[i] is ValueToken val)
-                    {
-                        return MatchValue(val, tokens.Where((_, index) => index != i).ToList());    
-                    }
+                    return MatchValue((ValueToken)match, tokens.Where((t) => t != match).ToList());    
                 }
+
+                // No match value, fallthrough
                 if (IsRequired)
                 {
                     return new ParseFailure<T>(new MissingRequired(Name));

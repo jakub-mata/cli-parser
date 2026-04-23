@@ -67,7 +67,7 @@ public static partial class Parser
       {
          if (!DoesStartWithCommandName(tokens, name))
          {
-               return new MatchFailure<Func<TGlobal, int>>();
+            return new MatchFailure<Func<TGlobal, int>>();
          }
 
          var remaining = tokens.Skip(1).ToList();
@@ -172,7 +172,7 @@ public static partial class Parser
       var options = parser.Metadata.Where(m => m.Name.StartsWith("-")).ToList();
       var args = parser.Metadata.Where(m => !m.Name.StartsWith("-")).ToList();
 
-      int maxNameLength = parser.Metadata.Count > 0 ? parser.Metadata.Max(m => m.Name.Length) + 4 : 0;
+      int maxNameLength = parser.Metadata.Count > 0 ? parser.Metadata.Max(m => m.Name.Length) + HelpTextIndent : 0;
       DisplayArgs(args, maxNameLength);
       Console.WriteLine();
       DisplayOptions(options, maxNameLength);
@@ -186,10 +186,7 @@ public static partial class Parser
       }
 
       Console.WriteLine("Options:");
-      foreach (var option in options)
-      {
-         PrintRow(option, maxNameLength);
-      }
+      options.ForEach(option => PrintRow(option, maxNameLength));
       Console.WriteLine($"{"-h, --help".PadRight(maxNameLength)} Show help and usage information");
    }
 
@@ -200,10 +197,7 @@ public static partial class Parser
          return;
       }
       Console.WriteLine("Arguments:");
-      foreach (var arg in args)
-      {
-         PrintRow(arg, maxNameLength);
-      }
+      args.ForEach(arg => PrintRow(arg, maxNameLength));
    }
 
    private static void PrintRow(ArgumentMetadata meta, int padding)
@@ -216,6 +210,7 @@ public static partial class Parser
    }
 
    private static bool DoesStartWithCommandName(RemainingParams tokens, string name) => tokens.Count > 0 && tokens[0] is ValueToken cmd && cmd.Value == name;
+   private static readonly int HelpTextIndent = 4;
 };
 
 public interface ITokenizer
