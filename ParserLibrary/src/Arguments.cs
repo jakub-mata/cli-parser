@@ -250,7 +250,7 @@ public static partial class Parser
 
             // Otherwise, the compact notation has been used and the value
             // is contained within this current token
-            var stringValue = sg.Characters[matchedAlias.Length..];
+            var stringValue = sg.Characters[(matchedAlias.Length - 1)..];
             try
             {
                 T parsedValue = (T)Convert.ChangeType(stringValue, typeof(T));
