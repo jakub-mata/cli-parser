@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System;
 using ParserLibrary.Internal;
 using System.Linq;
+using System.Data.SqlTypes;
 
 namespace ParserLibrary;
 
@@ -146,6 +147,8 @@ public static partial class Parser
         protected abstract Parser<T> BuildImpl();
 
         protected bool DoesNameMatchAlias(OptionToken opt) => Aliases.Contains(opt.Name);
+        protected bool DoesNameMatchAlias(ShortGroupToken sg) => Aliases.Any(alias => sg.Characters.Contains(alias[1..]));
+        protected bool DoesNameStartWithAlias(ShortGroupToken sg) => Aliases.Any(alias => sg.Characters.StartsWith(alias[1..]));
         protected bool IsDefaultSet() => Default != null;
         private static bool IsValidShortOption(string name) => name.Length == 2 && name.StartsWith('-') && name[1] != '-';
         private static bool IsValidLongOption(string name) => name.Length > 2 && name.StartsWith("--") && name[2] != '-';
@@ -171,11 +174,31 @@ public static partial class Parser
             {
                 for (int i = 0; i < tokens.Count; i++)
                 {
-                    if (!DoesTokenMatchOption(tokens[i]))
+                    if (IsShortGroupTokenMatch(tokens[i]))
                     {
-                        continue;
+                        var sg = (ShortGroupToken)tokens[i];
+                        var matchedAlias = Aliases.First(alias => sg.Characters.StartsWith(alias[1..]));
+                        if (matchedAlias.Length == sg.RawValue.Length)
+                        {
+                            return MatchValue(i, tokens);
+                        }
+                        var stringValue = sg.Characters[matchedAlias.Length..];
+                        try
+                        {
+                            T parsedValue = (T)Convert.ChangeType(stringValue, typeof(T));
+                            var remaining = tokens.Where((_, index) => index != i).ToList();
+                            return new ParseSuccess<T>(parsedValue, remaining);
+                        }
+                        catch (Exception ex)
+                        {
+                            return new ParseFailure<T>(new TypeCastError(ex.Message));
+                        }
                     }
-                    return MatchValue(i, tokens);
+
+                    if (IsOptionMatch(tokens[i]))
+                    {
+                        return MatchValue(i, tokens);
+                    }
                 }
 
                 if (IsRequired)
@@ -194,13 +217,13 @@ public static partial class Parser
         }
 
         private ParseResult<T> MatchValue(int optIndex, IReadOnlyList<Token> tokens)
-        {
-            
-            if (optIndex + 1 < tokens.Count && tokens[optIndex + 1] is ValueToken val)
+        {    
+            if (optIndex + 1 < tokens.Count)
             {
                 try
                 {
-                    T parsedValue = (T)Convert.ChangeType(val.Value, typeof(T));
+                    Token val = tokens[optIndex + 1];
+                    T parsedValue = (T)Convert.ChangeType(val.RawValue, typeof(T));
                     var remaining = tokens.Where( (_, index) =>
                         index != optIndex && index != (optIndex + 1)
                     ).ToArray();
@@ -217,8 +240,9 @@ public static partial class Parser
             return new ParseFailure<T>(new MissingRequired(Name));
         }
 
-        private bool DoesNameMatch(OptionToken opt) => opt.Name == Name || DoesNameMatchAlias(opt);
-        private bool DoesTokenMatchOption(Token token) => token is OptionToken opt && DoesNameMatch(opt);
+        private bool IsOptionMatch(Token token) => token is OptionToken opt && DoesNameMatchAlias(opt)
+            || token is ShortGroupToken exactSg && Aliases.Contains(exactSg.RawValue);
+        private bool IsShortGroupTokenMatch(Token token) => token is ShortGroupToken sg && DoesNameStartWithAlias(sg);
     };
 
 
@@ -234,27 +258,47 @@ public static partial class Parser
         }
         protected override Parser<bool> BuildImpl()
         {
-            Func<IReadOnlyList<Token>, ParseResult<bool>> func = (tokens) =>
+            if (IsRequired)
             {
-                for (int i = 0; i < tokens.Count; i++)
+                throw new FormatException("flags cannot be required");
+            }
+
+            ParseResult<bool> func(IReadOnlyList<Token> tokens)
+            {
+                Token? token = tokens.FirstOrDefault(IsOptionMatch);
+                if (token != null)
                 {
-                    if (!DoesTokenMatch(tokens[i]))
-                    {
-                        continue;
-                    }
-                    return new ParseSuccess<bool>(true, [.. tokens.Where( (_, index) => index != i )]);
+                    return HandleOptionToken(tokens, (OptionToken)token);
                 }
-                if (IsRequired) // The current API does allow a required flag
+
+                ShortGroupToken? sg = (ShortGroupToken?)tokens.FirstOrDefault(IsShortGroupTokenMatch);
+                if (sg != null)
                 {
-                    return new ParseFailure<bool>(new MissingRequired(Name));
+                    return HandleShortGroupToken(tokens, sg);
                 }
                 return new MatchFailure<bool>();
-            };
+            } 
             return new Parser<bool>(func, [Metadata]);
         }
 
-        private bool DoesTokenMatch(Token token) => token is OptionToken opt && DoesNameMatch(opt);
-        private bool DoesNameMatch(OptionToken opt) => opt.Name == Name || DoesNameMatchAlias(opt);
+        private bool IsOptionMatch(Token token) => token is OptionToken opt && DoesNameMatchAlias(opt);
+        private bool IsShortGroupTokenMatch(Token token) => token is ShortGroupToken sg && DoesNameMatchAlias(sg);
+
+        private ParseResult<bool> HandleOptionToken(IReadOnlyList<Token> tokens, OptionToken token) => new ParseSuccess<bool>(true, [.. tokens.Where(t => t != token)]);
+        private ParseResult<bool> HandleShortGroupToken(IReadOnlyList<Token> tokens, ShortGroupToken token)
+        {
+            string matchedAlias = Aliases.FirstOrDefault(token.Characters.Contains) ?? Name;
+            var newChars = token.Characters.Replace(matchedAlias, "");
+            if (newChars.Length == 0)
+            {
+                return new ParseSuccess<bool>(true, tokens.Where(t => t != token).ToList());
+            }
+
+            IReadOnlyList<Token> remaining = tokens
+                .Select(t => t != token ? t : new ShortGroupToken(newChars))
+                .ToList();
+            return new ParseSuccess<bool>(true, remaining);
+        }
     }
 
     public sealed class PositionalArgument<T> : Setting<T>

@@ -38,10 +38,16 @@ internal class CLTokenizerFactory : TokenizerFactory
     public override ITokenizer GetTokenizer(string[] args)
     {
         return new CLTokenizer(args, [
+            // Terminator Rules
             new TerminatorRule(),
             new TerminatedValueRule(),
-            new LongOptionRule(),
-            new ShortOptionRule(),
+            // Special option format rules
+            new LongOptionWithEqualSignRule(),
+            new ShortOptionWithEqualSignRule(),
+            // Regular option rules
+            new LongOptionRegularRule(),
+            new ShortOptionRegularRule(),
+            // Everything else is a value
             new FallbackRule()
         ]);
     }

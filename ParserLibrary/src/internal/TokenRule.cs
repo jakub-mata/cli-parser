@@ -6,6 +6,7 @@ public abstract record Token(string RawValue);
 
 public record OptionToken(string Name) : Token(Name);
 public record ValueToken(string Value) : Token(Value);
+public record ShortGroupToken(string Characters) : Token("-" + Characters);
 
 internal static class TokenIdentifier
 {
@@ -41,6 +42,9 @@ public class TerminatedValueRule : ITokenRule
     }
 }
 
+/// <summary>
+/// TerminatorRule must be places first
+/// </summary>
 public class TerminatorRule : ITokenRule
 {
     public bool TryTokenize(string arg, TokenizerContext context, out IEnumerable<Token> tokens)
@@ -56,38 +60,85 @@ public class TerminatorRule : ITokenRule
     }
 }
 
-public class LongOptionRule : ITokenRule
+/// <summary>
+/// LongOptionRegularRule describes long options in the
+/// format of --filename
+/// </summary>
+public class LongOptionRegularRule : ITokenRule
 {
     public bool TryTokenize(string arg, TokenizerContext context, out IEnumerable<Token> tokens)
     {
-        if (TokenIdentifier.IsLongOption(arg))
+        if (!TokenIdentifier.IsLongOption(arg))
         {
-            var equalsIndex = arg.IndexOf('=');
-            tokens = equalsIndex > 0
-                ? [new OptionToken(arg[0..equalsIndex]), new ValueToken(arg[(equalsIndex + 1)..])]
-                : [new OptionToken(arg)];
-            return true;
+            tokens = [];
+            return false;
         }
-        tokens = [];
-        return false;
+        tokens = [new OptionToken(arg)];
+        return true; 
     }
 }
 
-public class ShortOptionRule : ITokenRule
+
+/// <summary>
+/// LongOptionWithEqualSignRule describes long options (except for flags!) in the
+/// format of --filename=file.txt
+/// </summary>
+public class LongOptionWithEqualSignRule : ITokenRule
 {
     public bool TryTokenize(string arg, TokenizerContext context, out IEnumerable<Token> tokens)
     {
-        if (TokenIdentifier.IsShortOption(arg))
+        if (!IsLongOptionWithEqualSign(arg))
         {
-            var equalsIndex = arg.IndexOf('=');
-            tokens = equalsIndex > 0
-                ? [new OptionToken(arg[0..equalsIndex]), new ValueToken(arg[(equalsIndex + 1)..])]
-                : [new OptionToken(arg)];
-            return true;
+            tokens = [];
+            return false;
         }
-        tokens = [];
-        return false; 
+        int equalSignIdx = arg.IndexOf('=');
+        tokens = [new OptionToken(arg[0..equalSignIdx]), new ValueToken(arg[(equalSignIdx + 1)..])];
+        return true;
     }
+    private static bool IsLongOptionWithEqualSign(string arg) => 
+        TokenIdentifier.IsLongOption(arg) && arg.IndexOf('=') >= minEqualSignIdx;
+    private static readonly int minEqualSignIdx = 4;
+}
+
+/// <summary>
+/// ShortOptionRegularRule describes short options in the
+/// format of -v
+/// </summary>
+public class ShortOptionRegularRule : ITokenRule
+{
+    public bool TryTokenize(string arg, TokenizerContext context, out IEnumerable<Token> tokens)
+    {
+        if (!TokenIdentifier.IsShortOption(arg))
+        {
+            tokens = [];
+            return false;
+        }
+        tokens = [new ShortGroupToken(arg[1..])];
+        return true; 
+    }
+}
+
+
+/// <summary>
+/// ShortOptionWithEqualSignRule describes short options (except for flags!) in the
+/// format of -f=file.txt
+/// </summary>
+public class ShortOptionWithEqualSignRule : ITokenRule
+{
+    public bool TryTokenize(string arg, TokenizerContext context, out IEnumerable<Token> tokens)
+    {
+        if (!IsShortOptionWithEqualSign(arg))
+        {
+            tokens = [];
+            return false;
+        }
+        tokens = [new OptionToken(arg[0..equalSignIdx]), new ValueToken(arg[(equalSignIdx + 1)..])];
+        return true;
+    }
+    private static bool IsShortOptionWithEqualSign(string arg) => 
+        TokenIdentifier.IsShortOption(arg) && arg.IndexOf('=') == equalSignIdx;
+    private static readonly int equalSignIdx = 2;
 }
 
 /// <summary>
