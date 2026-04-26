@@ -13,12 +13,15 @@ public class EdgeCaseTests
     [Fact]
     public void Option_RequiredAndMissing_ReturnsMissingRequired()
     {
+        // Arrange
         var parser = new Parser.Option<string>("config", "-c", "Build config")
             .Required()
             .Build();
 
+        // Act
         var result = parser.Parse([]);
 
+        // Assert
         var failure = Assert.IsType<ParseFailure<string>>(result);
         Assert.IsType<MissingRequired>(failure.Error);
     }
@@ -26,13 +29,15 @@ public class EdgeCaseTests
     [Fact]
     public void Option_RequiredButValueMissing_ReturnsMissingRequired()
     {
-        // The option is present but its required value is not supplied.
+        // Arrange: the option is present but its required value is not supplied.
         var parser = new Parser.Option<string>("config", "-c", "Build config")
             .Required()
             .Build();
 
+        // Act
         var result = parser.Parse(["--config"]);
 
+        // Assert
         var failure = Assert.IsType<ParseFailure<string>>(result);
         Assert.IsType<MissingRequired>(failure.Error);
     }
@@ -40,12 +45,15 @@ public class EdgeCaseTests
     [Fact]
     public void PositionalArgument_RequiredAndMissing_ReturnsMissingRequired()
     {
+        // Arrange
         var parser = new Parser.PositionalArgument<string>("path", "Project path")
             .Required()
             .Build();
 
+        // Act
         var result = parser.Parse([]);
 
+        // Assert
         var failure = Assert.IsType<ParseFailure<string>>(result);
         Assert.IsType<MissingRequired>(failure.Error);
     }
@@ -53,10 +61,13 @@ public class EdgeCaseTests
     [Fact]
     public void PositionalArgument_OptionalAndMissing_ReturnsMatchFailure()
     {
+        // Arrange
         var parser = new Parser.PositionalArgument<string>("path", "Project path").Build();
 
+        // Act
         var result = parser.Parse([]);
 
+        // Assert
         Assert.IsType<MatchFailure<string>>(result);
     }
 
@@ -67,10 +78,13 @@ public class EdgeCaseTests
     [Fact]
     public void Option_NonNumericValueForIntOption_ReturnsTypeCastError()
     {
+        // Arrange
         var parser = new Parser.Option<int>("count", "-n", "Iteration count").Build();
 
+        // Act
         var result = parser.Parse(["--count", "not-a-number"]);
 
+        // Assert
         var failure = Assert.IsType<ParseFailure<int>>(result);
         Assert.IsType<TypeCastError>(failure.Error);
     }
@@ -78,10 +92,13 @@ public class EdgeCaseTests
     [Fact]
     public void PositionalArgument_NonNumericValueForIntArg_ReturnsTypeCastError()
     {
+        // Arrange
         var parser = new Parser.PositionalArgument<int>("count", "Count").Build();
 
+        // Act
         var result = parser.Parse(["abc"]);
 
+        // Assert
         var failure = Assert.IsType<ParseFailure<int>>(result);
         Assert.IsType<TypeCastError>(failure.Error);
     }
@@ -93,11 +110,13 @@ public class EdgeCaseTests
     [Fact]
     public void Flag_InShortGroup_IsExtractedAndOthersRemain()
     {
-        // "-vq" with -v defined should consume only the 'v' character.
+        // Arrange: "-vq" with -v defined should consume only the 'v' character.
         var parser = new Parser.Flag("verbose", "-v", "Loud output").Build();
 
+        // Act
         var result = parser.Parse(["-vq"]);
 
+        // Assert
         var success = Assert.IsType<ParseSuccess<bool>>(result);
         Assert.True(success.Value);
         Assert.Single(success.RemainingArgs); // "-q" residue should remain
@@ -110,46 +129,48 @@ public class EdgeCaseTests
     [Fact]
     public void Option_AddLongAlias_MatchesAlternateLongName()
     {
-        var parser = new Parser.Option<string>("config", "-c", "Build config")
-            .Build();
-
-        // Sanity: the canonical "--config" works.
-        var result1 = parser.Parse(["--config", "Debug"]);
-        var success1 = Assert.IsType<ParseSuccess<string>>(result1);
-        Assert.Equal("Debug", success1.Value);
-
-        // A registered long alias also works.
+        // Arrange: a registered long alias should be recognized in addition
+        // to the canonical "--<name>" form.
         var aliasParser = new Parser.Option<string>("config", "-c", "Build config");
         aliasParser.AddLongAlias("--cfg");
-        var result2 = aliasParser.Build().Parse(["--cfg", "Debug"]);
-        var success2 = Assert.IsType<ParseSuccess<string>>(result2);
-        Assert.Equal("Debug", success2.Value);
+        var parser = aliasParser.Build();
+
+        // Act
+        var result = parser.Parse(["--cfg", "Debug"]);
+
+        // Assert
+        var success = Assert.IsType<ParseSuccess<string>>(result);
+        Assert.Equal("Debug", success.Value);
     }
 
     [Fact]
     public void Option_AddShortAlias_WithInvalidFormat_Throws()
     {
+        // Arrange
         var option = new Parser.Option<string>("config", "Build config");
 
-        // Short aliases must be "-X" (exactly two chars).
+        // Act + Assert: short aliases must be "-X" (exactly two chars).
         Assert.Throws<FormatException>(() => option.AddShortAlias("-cc"));
     }
 
     [Fact]
     public void Option_AddLongAlias_WithInvalidFormat_Throws()
     {
+        // Arrange
         var option = new Parser.Option<string>("config", "Build config");
 
-        // Long aliases must start with "--" followed by a non-dash.
+        // Act + Assert: long aliases must start with "--" followed by a non-dash.
         Assert.Throws<FormatException>(() => option.AddLongAlias("---bad"));
     }
 
     [Fact]
     public void Flag_RequiredAtBuildTime_Throws()
     {
+        // Arrange
         var flag = new Parser.Flag("verbose", "-v", "Loud output");
         flag.Required();
 
+        // Act + Assert
         Assert.Throws<FormatException>(() => flag.Build());
     }
 
@@ -160,6 +181,7 @@ public class EdgeCaseTests
     [Fact]
     public void Map_RequiredPositionalMissing_PropagatesMissingRequired()
     {
+        // Arrange
         var parser = Parser.Map<AppSettings>(
             (string path, int count, bool verbose) => new AppSettings(path, count, verbose),
             new Parser.PositionalArgument<string>("path", "Path").Required().Build(),
@@ -167,8 +189,10 @@ public class EdgeCaseTests
             new Parser.Flag("verbose", "-v", "Verbose").Build()
         );
 
+        // Act
         var result = parser.Parse([]);
 
+        // Assert
         var failure = Assert.IsType<ParseFailure<AppSettings>>(result);
         Assert.IsType<MissingRequired>(failure.Error);
     }
@@ -176,6 +200,9 @@ public class EdgeCaseTests
     [Fact]
     public void Map_AllOptionalAndAbsent_UsesDefaults()
     {
+        // Arrange: only the default-bearing option should produce a value when
+        // nothing is provided; the rest fall through. We feed a single positional
+        // so the Map can assemble a result.
         var parser = Parser.Map<AppSettings>(
             (string path, int count, bool verbose) => new AppSettings(path, count, verbose),
             new Parser.PositionalArgument<string>("path", "Path").Build(),
@@ -183,11 +210,10 @@ public class EdgeCaseTests
             new Parser.Flag("verbose", "-v", "Verbose").Build()
         );
 
-        // Only the default-bearing option should produce a value when nothing
-        // is provided; the rest fall through. We feed a single positional so
-        // the Map can assemble a result.
+        // Act
         var result = parser.Parse(["./src"]);
 
+        // Assert
         var success = Assert.IsType<ParseSuccess<AppSettings>>(result);
         Assert.Equal("./src", success.Value.Path);
         Assert.Equal(42, success.Value.Count);
@@ -204,6 +230,7 @@ public class EdgeCaseTests
     [Fact]
     public void SubCommand_CommandNameDoesNotMatch_ReturnsMatchFailure()
     {
+        // Arrange
         var commitParser = Parser.SubCommand(
             "commit",
             Parser.Map<CommitSettings>(
@@ -214,15 +241,17 @@ public class EdgeCaseTests
             "Commit"
         );
 
+        // Act
         var result = commitParser.Parse(["status"]);
 
+        // Assert
         Assert.IsType<MatchFailure<Func<int>>>(result);
     }
 
     [Fact]
     public void SubCommand_NameMatchesButInnerFails_ReturnsParseFailure()
     {
-        // 'commit' is matched, but its required -m is missing.
+        // Arrange: 'commit' is matched, but its required -m is missing.
         var commitParser = Parser.SubCommand(
             "commit",
             Parser.Map<CommitSettings>(
@@ -233,14 +262,17 @@ public class EdgeCaseTests
             "Commit"
         );
 
+        // Act
         var result = commitParser.Parse(["commit"]);
 
+        // Assert
         Assert.IsType<ParseFailure<Func<int>>>(result);
     }
 
     [Fact]
     public void Or_NeitherCommandMatches_ReturnsMatchFailure()
     {
+        // Arrange
         var pushParser = Parser.SubCommand(
             "push",
             Parser.Map<PushSettings>(
@@ -263,16 +295,19 @@ public class EdgeCaseTests
 
         var router = pushParser.Or(commitParser);
 
+        // Act
         var result = router.Parse(["status"]);
 
+        // Assert
         Assert.IsType<MatchFailure<Func<int>>>(result);
     }
 
     [Fact]
     public void Or_FirstHardFails_DoesNotFallThroughToSecond()
     {
-        // 'commit' name matches but '-m' is required and missing → hard failure
-        // on the first branch must short-circuit and NOT try the second branch.
+        // Arrange: 'commit' name matches but '-m' is required and missing →
+        // hard failure on the first branch must short-circuit and NOT try the
+        // second branch.
         var commitParser = Parser.SubCommand(
             "commit",
             Parser.Map<CommitSettings>(
@@ -295,8 +330,10 @@ public class EdgeCaseTests
 
         var router = commitParser.Or(fallback);
 
+        // Act
         var result = router.Parse(["commit"]);
 
+        // Assert
         Assert.IsType<ParseFailure<Func<int>>>(result);
     }
 }
