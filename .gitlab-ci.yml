@@ -12,9 +12,16 @@ build_job:
     paths:
       - "**/bin/Release/"
 
+test_inhouse_job:
+  stage: test
+  dependencies:
+    - build_job
+  script:
+    - dotnet test ParserLibrary.InHouseTests --no-build --configuration Release
+
 test_job:
   stage: test
   dependencies:
     - build_job
   script:
-    - dotnet test --no-build --configuration Release
+    - dotnet test ParserLibrary.Tests --no-build --configuration Release
