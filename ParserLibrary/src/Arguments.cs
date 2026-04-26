@@ -72,7 +72,7 @@ public static partial class Parser
     public abstract class OptionType<T> : Setting<T>
     {
         protected Alias Aliases;
-        protected T? Default;
+        protected T? _default;
 
         protected override ArgumentMetadata Metadata
         {
@@ -81,7 +81,7 @@ public static partial class Parser
                 Description,
                 typeof(T).Name,
                 IsRequired,
-                Default?.ToString()
+                _default?.ToString()
             );
         }
 
@@ -131,9 +131,14 @@ public static partial class Parser
 
         public OptionType<T> AddDefault(T value)
         {
-            Default = value;
+            _default = value;
             return this;
         }
+
+        /// <summary>
+        /// Sets the default value of an option. Alias of <see cref="AddDefault"/>.
+        /// </summary>
+        public OptionType<T> Default(T value) => AddDefault(value);
 
         public override Parser<T> Build()
         {
@@ -149,7 +154,7 @@ public static partial class Parser
         protected bool DoesNameMatchAlias(OptionToken opt) => Aliases.Contains(opt.Name);
         protected bool DoesNameMatchAlias(ShortGroupToken sg) => Aliases.Any(alias => sg.Characters.Contains(alias[1..]));
         protected bool DoesNameStartWithAlias(ShortGroupToken sg) => Aliases.Any(alias => sg.Characters.StartsWith(alias[1..]));
-        protected bool IsDefaultSet() => Default != null;
+        protected bool IsDefaultSet() => _default != null;
         private static bool IsValidShortOption(string name) => name.Length == 2 && name.StartsWith('-') && name[1] != '-';
         private static bool IsValidLongOption(string name) => name.Length > 2 && name.StartsWith("--") && name[2] != '-';
         private bool ValidateAliases() => Aliases.Any(alias => IsValidLongOption(alias) || IsValidShortOption(alias));
@@ -197,7 +202,7 @@ public static partial class Parser
 
             if (IsDefaultSet())
             {
-                return new ParseSuccess<T>(Default!, tokens);
+                return new ParseSuccess<T>(_default!, tokens);
             }
             return new MatchFailure<T>();
         }
