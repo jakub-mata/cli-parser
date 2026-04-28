@@ -2,8 +2,8 @@ namespace ParserLibrary;
 
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
-using System.Threading;
 
 public static partial class Parser
 {
@@ -23,7 +23,9 @@ public static partial class Parser
         Delegate factory,
         IParserSortStrategy sortStrategy,
         params SelfDescripting[] parsers)
-    {
+    {   
+        ThrowIfConflict(parsers);
+
         Func<IReadOnlyList<Internal.Token>, ParseResult<TResult>> func = (tokens) =>
         {
             var parsedValues = new object[parsers.Length];
@@ -74,4 +76,36 @@ public static partial class Parser
             return new ParseFailure<TResult>(new TypeCastError(ex.Message));
         }
     }
+
+    /// <summary>
+    /// ThrowIfConflict makes sure there are not mutual conflict between
+    /// parsers. It currently checks for conflicting names and aliases.
+    /// </summary>
+    /// <param name="parsers"></param>
+    private static void ThrowIfConflict(SelfDescripting[] parsers)
+    {
+        ThrowIfConflictOnAlias(parsers);
+    }
+
+    private static void ThrowIfConflictOnAlias(SelfDescripting[] parsers)
+    {
+        HashSet<string> aliases = new();
+        var conflictingParsers = parsers.Where(parser =>
+        {
+            bool conflictFound = IsAliasAlreadyDefined(parser.Metadata.SelectMany(m => m.Aliases), aliases);
+            aliases.UnionWith(parser.Metadata.SelectMany(m => m.Aliases));
+            return conflictFound;
+        });
+
+        if (conflictingParsers.Any())
+        {
+            var conflictParserNames = conflictingParsers.Select(p => p.Metadata[0].Name);
+            throw new DuplicateNameException(
+                "The following parsers have conflicting aliases: "
+                + string.Join(", ", conflictParserNames));
+        }
+    }
+
+    private static bool IsAliasAlreadyDefined(IEnumerable<string> nextAliases, IEnumerable<string> prevAliases)
+        => prevAliases.Intersect(nextAliases).Any();
 }

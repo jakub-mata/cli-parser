@@ -21,6 +21,7 @@ public static partial class Parser
         {
             get => new ArgumentMetadata(
                 Name,
+                [Name],
                 Description,
                 typeof(T).Name,
                 IsRequired,
@@ -87,6 +88,7 @@ public static partial class Parser
         {
             get => new ArgumentMetadata(
                 Name,
+                Aliases.ToArray(),
                 Description,
                 typeof(T).Name,
                 IsRequired,
@@ -114,7 +116,7 @@ public static partial class Parser
         {
             if (!IsValidShortOption(alias))
             {
-                throw new FormatException("given alias is not a valid short option");
+                throw new ArgumentException("given alias is not a valid short option");
             }
             Aliases.Add(alias);
             return this;
@@ -132,7 +134,7 @@ public static partial class Parser
         {
             if (!IsValidLongOption(alias))
             {
-                throw new FormatException("given alias is not a valid short option");
+                throw new ArgumentException("given alias is not a valid short option");
             }
             Aliases.Add(alias);
             return this;
@@ -153,7 +155,7 @@ public static partial class Parser
         {
             if (!ValidateAliases())
             {
-                throw new FormatException("at least one of the aliases is neither a short nor a long option");
+                throw new ArgumentException("at least one of the aliases is neither a short nor a long option");
             }
             return BuildImpl();
         }
