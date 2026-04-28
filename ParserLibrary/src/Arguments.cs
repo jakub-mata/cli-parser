@@ -13,10 +13,10 @@ public static partial class Parser
 {
     public abstract class Setting<T>
     {
-        protected string Name;
-        protected string Description;
-        protected bool IsRequired;
-        protected Predicate<T>? Validator;
+        protected string Name { get; private set; }
+        protected string Description { get; private set; }
+        protected bool IsRequired { get; private set; }
+        private Predicate<T>? Validator;
         protected virtual ArgumentMetadata Metadata
         {
             get => new ArgumentMetadata(
@@ -60,6 +60,15 @@ public static partial class Parser
         {
             Validator = validator;
             return this;
+        }
+
+        protected bool IsValidated(T value)
+        {
+            if (value == null)
+            {
+                return false;
+            }
+            return Validator?.Invoke(value) ?? true;
         }
 
         /// <summary>
@@ -234,6 +243,11 @@ public static partial class Parser
             {
                 Token val = tokens[optIndex + 1];
                 T parsedValue = (T)Convert.ChangeType(val.RawValue, typeof(T));
+                if (!IsValidated(parsedValue))
+                {
+                    string errMsg = string.Format($"Value '{val.RawValue}' did not pass validation.");
+                    return new ParseFailure<T>(new ValidationError(errMsg));
+                }
                 var remaining = tokens.Where( (_, index) =>
                     index != optIndex && index != (optIndex + 1)
                 ).ToArray();
@@ -267,6 +281,11 @@ public static partial class Parser
             try
             {
                 T parsedValue = (T)Convert.ChangeType(stringValue, typeof(T));
+                if (!IsValidated(parsedValue))
+                {
+                    string errMsg = string.Format($"Value '{stringValue}' did not pass validation.");
+                    return new ParseFailure<T>(new ValidationError(errMsg));
+                }
                 var remaining = tokens.Where((_, index) => index != optIndex).ToList();
                 return new ParseSuccess<T>(parsedValue, remaining);
             }
@@ -360,11 +379,16 @@ public static partial class Parser
             return new Parser<T>(func, [Metadata]);
         }
 
-        private static ParseResult<T> MatchValue(ValueToken val, List<Token> remaining)
+        private ParseResult<T> MatchValue(ValueToken val, List<Token> remaining)
         {
             try
             {
                 T parsedValue = (T)Convert.ChangeType(val.Value, typeof(T));
+                if (!IsValidated(parsedValue))
+                {
+                    string errMsg = string.Format($"Value '{val.Value}' did not pass validation.");
+                    return new ParseFailure<T>(new ValidationError(errMsg));
+                }
                 return new ParseSuccess<T>(parsedValue, remaining);
             }
             catch (Exception ex)

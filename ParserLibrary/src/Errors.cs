@@ -20,5 +20,10 @@ public sealed record MissingRequired(string Msg)
     Msg,
     "A required argument or parameter is missing."
 );
+public sealed record ValidationError(string Msg)
+: Error(
+    Msg,
+    "The provided value was of the correct type, but did not pass validation."
+);
 
 // And so on...
