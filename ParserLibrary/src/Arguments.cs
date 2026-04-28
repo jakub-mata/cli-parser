@@ -72,7 +72,7 @@ public static partial class Parser
     public abstract class OptionType<T> : Setting<T>
     {
         protected Alias Aliases;
-        protected T? _default;
+        protected T? _default { get; private set; }
 
         protected override ArgumentMetadata Metadata
         {
@@ -152,9 +152,17 @@ public static partial class Parser
         protected abstract Parser<T> BuildImpl();
 
         protected bool DoesNameMatchAlias(OptionToken opt) => Aliases.Contains(opt.Name);
-        protected bool DoesNameMatchAlias(ShortGroupToken sg) => Aliases.Any(alias => sg.Characters.Contains(alias[1..]));
-        protected bool DoesNameStartWithAlias(ShortGroupToken sg) => Aliases.Any(alias => sg.Characters.StartsWith(alias[1..]));
+        protected bool DoesNameMatchAlias(ShortGroupToken sg) => GetAliasesWithoutPrefix().Any(sg.Characters.Contains);
+        protected bool DoesNameStartWithAlias(ShortGroupToken sg) => GetAliasesWithoutPrefix().Any(sg.Characters.StartsWith);
         protected bool IsDefaultSet() => _default != null;
+        protected IEnumerable<string> GetAliasesWithoutPrefix() => Aliases.Select(alias =>
+        {
+            if (alias.StartsWith("--"))
+            {
+                return alias[2..];
+            }
+            return alias[1..];
+        });
         private static bool IsValidShortOption(string name) => name.Length == 2 && name.StartsWith('-') && name[1] != '-';
         private static bool IsValidLongOption(string name) => name.Length > 2 && name.StartsWith("--") && name[2] != '-';
         private bool ValidateAliases() => Aliases.Any(alias => IsValidLongOption(alias) || IsValidShortOption(alias));
@@ -315,7 +323,7 @@ public static partial class Parser
         private ParseResult<bool> HandleOptionToken(IReadOnlyList<Token> tokens, OptionToken token) => new ParseSuccess<bool>(true, [.. tokens.Where(t => t != token)]);
         private ParseResult<bool> HandleShortGroupToken(IReadOnlyList<Token> tokens, ShortGroupToken token)
         {
-            string matchedAlias = Aliases.FirstOrDefault(token.Characters.Contains) ?? Name;
+            string matchedAlias = GetAliasesWithoutPrefix().First(token.Characters.Contains);
             var newChars = token.Characters.Replace(matchedAlias, "");
             if (newChars.Length == 0)
             {
