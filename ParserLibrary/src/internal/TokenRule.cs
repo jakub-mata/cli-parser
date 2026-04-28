@@ -7,6 +7,7 @@ public abstract record Token(string RawValue);
 public record OptionToken(string Name) : Token(Name);
 public record ValueToken(string Value) : Token(Value);
 public record ShortGroupToken(string Characters) : Token("-" + Characters);
+public record HelpToken() : Token("--help");
 
 internal static class TokenIdentifier
 {
@@ -58,6 +59,21 @@ public class TerminatorRule : ITokenRule
         tokens = [];
         return false;
     }
+}
+
+public class HelpRule : ITokenRule
+{ 
+    public bool TryTokenize(string arg, TokenizerContext context, out IEnumerable<Token> tokens)
+    {
+        if (IsHelpRequested(arg))
+        {
+            tokens = [new HelpToken()];
+            return true;
+        }
+        tokens = [];
+        return false;
+    }
+    private static bool IsHelpRequested(string arg) => arg == "-h" || arg == "--help";
 }
 
 /// <summary>

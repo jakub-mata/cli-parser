@@ -3,6 +3,7 @@ namespace ParserLibrary;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using ParserLibrary.Internal;
 using RemainingParams = System.Collections.Generic.IReadOnlyList<Internal.Token>;
 
@@ -21,6 +22,8 @@ public sealed class Parser<T> : SelfDescripting
 
    public IReadOnlyList<ArgumentMetadata> Metadata { get; }
 
+   internal bool _helpWasRequested { get; private set; }
+
    internal Parser(Func<RemainingParams, ParseResult<T>> parseFunction, IReadOnlyList<ArgumentMetadata> metadata)
    {
       ParseFunction = parseFunction;
@@ -38,9 +41,17 @@ public sealed class Parser<T> : SelfDescripting
    public ParseResult<T> Parse(string[] args, TokenizerFactory tokenizerFactory)
    {
       RemainingParams tokens = tokenizerFactory.GetTokenizer(args).Tokenize();
+      if (IsHelpRequested(tokens))
+      {
+         Parser.PrintHelp(this);
+         _helpWasRequested = true;
+         return new MatchFailure<T>();
+      }
       return ParseFunction(tokens);
    }
    public ParseResult<object> ParseRaw(RemainingParams args) => ParseFunction(args).Objectify();
+
+   private bool IsHelpRequested(RemainingParams tokens) => tokens.Any(t => t is HelpToken);
 
 }
 

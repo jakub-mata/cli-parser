@@ -42,12 +42,20 @@ public static class ParserExtensions
     /// </summary>
     /// <param name="result">The result returned from .Parse()</param>
     /// <returns>An exit code.</returns>
-    public static int Run(this Parser<Func<int>> _, ParseResult<Func<int>> result)
+    public static int Run(this Parser<Func<int>> parser, ParseResult<Func<int>> result)
     {
         return result.Match(
              onSuccess: (callback, _) => callback(),
              onFailure: HandleParseFailure,
-             onMatchFailure: HandleMatchFailure
+             onMatchFailure: () =>
+             {
+                if (parser._helpWasRequested)
+                {
+                    Parser.PrintHelp(parser);
+                    return 0;
+                }
+                return HandleMatchFailure();
+             }
         );
     }
     private static int HandleParseFailure(Error error) {
