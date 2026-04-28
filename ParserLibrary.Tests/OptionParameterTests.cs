@@ -54,7 +54,7 @@ public class OptionParameterTests
         var parser = Parser.Map<string>(
             (string format) => format,
             new Parser.Option<string>("format", "-f", "Output format")
-                .Default("plain")
+                .AddDefault("plain")
                 .Build()
         );
 
@@ -109,7 +109,7 @@ public class OptionParameterTests
     [Theory]
     [InlineData("-v", "unexpected")]
     [InlineData("--verbose", "unexpected")]
-    public void Flag_GivenUnexpectedValue_ReturnsParseFailure(params string[] args)
+    public void Flag_GivenUnmatchedValue_ReturnsParseSuccess(params string[] args)
     {
         // Arrange
         var parser = Parser.Map<bool>(
@@ -121,7 +121,10 @@ public class OptionParameterTests
         var result = parser.Parse(args);
 
         // Assert
-        Assert.IsType<ParseFailure<bool>>(result);
+        Assert.IsType<ParseSuccess<bool>>(result);
+        var success = (ParseSuccess<bool>)result;
+        Assert.Single(success.GetRemainingArgs());
+        Assert.Equal("unexpected", success.GetRemainingArgs()[0]);
     }
 
     // Note: Additional tests to consider:
