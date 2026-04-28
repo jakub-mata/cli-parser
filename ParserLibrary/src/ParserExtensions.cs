@@ -17,22 +17,17 @@ public static class ParserExtensions
     {
         Func<IReadOnlyList<Internal.Token>, ParseResult<T>> func = (tokens) =>
         {
+            // Try `first`; on MatchFailure fall through to `second`.
+            // Success and hard failure short-circuit.
             var firstResult = first.ParseRaw(tokens);
-            if (firstResult is ParseSuccess<T> success)
-            {
-                return new ParseSuccess<T>(success.Value, success.RemainingArgs);
-            }
-            if (firstResult is ParseFailure<T> failure)
-            {
-                return new ParseFailure<T>(failure.Error);
-            }
-
-            // MatchFailure
-            var secondResult = second.ParseRaw(tokens);
-            return secondResult.Match<ParseResult<T>>(
+            return firstResult.Match<ParseResult<T>>(
                 onSuccess: (value, remaining) => new ParseSuccess<T>((T)value, remaining),
                 onFailure: (error) => new ParseFailure<T>(error),
-                onMatchFailure: () => new MatchFailure<T>()
+                onMatchFailure: () => second.ParseRaw(tokens).Match<ParseResult<T>>(
+                    onSuccess: (value, remaining) => new ParseSuccess<T>((T)value, remaining),
+                    onFailure: (error) => new ParseFailure<T>(error),
+                    onMatchFailure: () => new MatchFailure<T>()
+                )
             );
         };
 
