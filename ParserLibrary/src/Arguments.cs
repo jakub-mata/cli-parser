@@ -153,9 +153,9 @@ public static partial class Parser
 
         public override Parser<T> Build()
         {
-            if (!ValidateAliases())
+            if (!AreAliasesValid())
             {
-                throw new ArgumentException("at least one of the aliases is neither a short nor a long option");
+                throw new ArgumentException("at least one of the aliases is neither a short nor a long option or is a reserved keyword");
             }
             return BuildImpl();
         }
@@ -176,7 +176,11 @@ public static partial class Parser
         });
         private static bool IsValidShortOption(string name) => name.Length == 2 && name.StartsWith('-') && name[1] != '-';
         private static bool IsValidLongOption(string name) => name.Length > 2 && name.StartsWith("--") && name[2] != '-';
-        private bool ValidateAliases() => Aliases.Any(alias => IsValidLongOption(alias) || IsValidShortOption(alias));
+        private bool AreAliasesValid() => Aliases.All(alias => 
+            !IsNameReserved(alias) 
+            && (IsValidLongOption(alias) || IsValidShortOption(alias)));
+        private static readonly string[] _reservedNames = ["--help", "-h"];
+        private static bool IsNameReserved(string name) => _reservedNames.Contains(name);
     }
 
     /// <summary>
