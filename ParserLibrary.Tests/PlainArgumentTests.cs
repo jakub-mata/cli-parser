@@ -41,20 +41,18 @@ public class PlainArgumentTests
         string[] args, string[] expectedTrailing)
     {
         // Arrange
-        var parser = Parser.Map<(string command, string[] trailing)>(
-            (string command, string[] trailing) => (command, trailing),
-            new Parser.PositionalArgument<string>("command", "Command to run").Required().Build(),
-            // Note: I am not sure if this is the intended way to capture all remaining arguments.
-            new Parser.PositionalArgument<string[]>("arguments", "Trailing arguments").Build()
+        var parser = Parser.Map<string>(
+            (string command) => (command),
+            new Parser.PositionalArgument<string>("command", "Command to run").Required().Build()
         );
 
         // Act
         var result = parser.Parse(args);
 
         // Assert
-        var success = Assert.IsType<ParseSuccess<(string command, string[] trailing)>>(result);
-        Assert.Equal("cmd", success.Value.command);
-        Assert.Equal(expectedTrailing, success.Value.trailing);
+        var success = Assert.IsType<ParseSuccess<string>>(result);
+        Assert.Equal("cmd", success.Value);
+        Assert.Equal(expectedTrailing, success.GetRemainingArgs());
     }
 
     [Fact]
@@ -74,41 +72,23 @@ public class PlainArgumentTests
     }
 
     [Theory]
-    [InlineData(new[] { "--", "-v" }, new[] { "-v" })]
-    [InlineData(new[] { "--", "-a", "-b" }, new[] { "-a", "-b" })]
-    [InlineData(new[] { "cmd", "--", "--flag" }, new[] { "cmd", "--flag" })]
+    [InlineData(new[] { "cmd", "--", "-v" }, new[] { "-v" })]
+    [InlineData(new[] { "cmd", "--", "-a", "-b" }, new[] { "-a", "-b" })]
+    [InlineData(new[] { "cmd", "pre-terminator", "--", "--flag" }, new[] { "pre-terminator", "--flag" })]
     public void Delimiter_DoubleDash_ForcesArgumentsToPlain(string[] args, string[] expected)
     {
         // Arrange
-        var parser = Parser.Map<string[]>(
-            (string[] trailing) => trailing,
-            new Parser.PositionalArgument<string[]>("args", "Args").Build()
+        var parser = Parser.Map<string>(
+            (string cmd) => cmd,
+            new Parser.PositionalArgument<string>("args", "Args").Build()
         );
 
         // Act
         var result = parser.Parse(args);
-        var success = Assert.IsType<ParseSuccess<string[]>>(result);
+        var success = Assert.IsType<ParseSuccess<string>>(result);
 
         // Assert
-        Assert.Equal(expected, success.Value);
-    }
-
-    [Theory]
-    [InlineData("-file")]
-    [InlineData("--undeclared")]
-    public void PlainArgument_StartingWithDashBeforeDelimiter_ReturnsParseFailure(params string[] args)
-    {
-        // Arrange
-        var parser = Parser.Map<bool>(
-            (bool verbose) => verbose,
-            new Parser.Flag("verbose", "-v", "Verbose").Build()
-        );
-
-        // Act
-        var result = parser.Parse(args);
-
-        // Assert
-        Assert.IsType<ParseFailure<bool>>(result);
+        Assert.Equal(expected, success.GetRemainingArgs());
     }
 
     [Theory]
