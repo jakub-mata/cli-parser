@@ -80,7 +80,9 @@ public class ParserConfigTests
             new Parser.Option<int>("count", "-n", "Count").Build()
         );
 
-        Assert.ThrowsAny<Exception>(() => parser.Parse(["-n", "42"]));
+        var result = parser.Parse(["-n", "42"]);
+        var failure = Assert.IsType<ParseFailure<string>>(result);
+        Assert.IsType<TypeCastError>(failure.Error);
     }
 
     [Theory]
