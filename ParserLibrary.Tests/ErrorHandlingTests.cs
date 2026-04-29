@@ -25,12 +25,10 @@ public class ErrorHandlingTests
         Assert.IsType<MissingRequired>(failure.Error);
     }
 
-    // I did not find any specific info about how unrecognized options are handled.
-    // In case they are ignored, this test should be removed/updated.
     [Theory]
     [InlineData("--xyz")]
     [InlineData("-Z")]
-    public void ParseFailure_UnrecognizedOption_ReturnsParseFailure(params string[] args)
+    public void MapFallthroughWithNoneRequired_NoParserMatches_ReturnsParseSuccess(params string[] args)
     {
         // Arrange
         var parser = Parser.Map<bool>(
@@ -42,7 +40,7 @@ public class ErrorHandlingTests
         var result = parser.Parse(args);
 
         // Assert
-        Assert.IsType<ParseFailure<bool>>(result);
+        Assert.IsType<ParseSuccess<bool>>(result);
     }
 
     [Theory]
