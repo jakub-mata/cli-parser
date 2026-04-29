@@ -150,16 +150,20 @@ public static partial class Parser
       ParseResult<Func<int>> func(RemainingParams tokens)
       {
          var globalResult = globalParser.ParseRaw(tokens);
-         if (globalResult is ParseFailure<TGlobal> gf)
+         if (globalResult is ParseFailure<object> gf)
          {
             return new ParseFailure<Func<int>>(gf.Error);
          }
-         var remaining = globalResult is ParseSuccess<object> ps ? ps.RemainingArgs : tokens;
+         if (globalResult is MatchFailure<object>)
+         {
+            return new MatchFailure<Func<int>>();
+         }
 
-         var routerResult = commandRouter.ParseRaw(remaining);
+         var globalSuccess = globalResult as ParseSuccess<object> ?? throw new NotImplementedException();
+         var routerResult = commandRouter.ParseRaw(globalSuccess.RemainingArgs);
          return routerResult.Match<ParseResult<Func<int>>>(
             onSuccess: (value, remaining) => new ParseSuccess<Func<int>>(
-               () => ((Func<TGlobal, int>)value)((TGlobal)value), 
+               () => ((Func<TGlobal, int>)value)((TGlobal)globalSuccess.Value),
                remaining),
             onFailure: (error) => new ParseFailure<Func<int>>(error),
             onMatchFailure: () => new MatchFailure<Func<int>>()
