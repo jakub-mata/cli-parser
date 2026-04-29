@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System;
 using ParserLibrary.Internal;
 using System.Linq;
-using System.Data.SqlTypes;
 
 namespace ParserLibrary;
 
@@ -76,7 +75,18 @@ public static partial class Parser
         /// Builds the setting.
         /// </summary>
         /// <returns>A parser for the setting.</returns>
-        public abstract Parser<T> Build();
+        public Parser<T> Build()
+        {
+            if (IsSettingStateInvalid())
+            {
+                throw new ArgumentException("Invalid setting state");
+            }
+            return BuildImpl();
+        }
+
+        protected abstract Parser<T> BuildImpl();
+        private static bool IsOnlyWhiteSpace(string s) => s.Trim().Length == 0;
+        private bool IsSettingStateInvalid() => IsOnlyWhiteSpace(Name) || IsOnlyWhiteSpace(Description);
     }
 
     public abstract class OptionType<T> : Setting<T>
@@ -151,16 +161,16 @@ public static partial class Parser
         /// </summary>
         public OptionType<T> Default(T value) => AddDefault(value);
 
-        public override Parser<T> Build()
+        protected override Parser<T> BuildImpl()
         {
             if (!AreAliasesValid())
             {
                 throw new ArgumentException("at least one of the aliases is neither a short nor a long option or is a reserved keyword");
             }
-            return BuildImpl();
+            return BuildImplImpl();
         }
 
-        protected abstract Parser<T> BuildImpl();
+        protected abstract Parser<T> BuildImplImpl();
 
         protected bool DoesNameMatchAlias(OptionToken opt) => Aliases.Contains(opt.Name);
         protected bool DoesNameMatchAlias(ShortGroupToken sg) => GetAliasesWithoutPrefix().Any(sg.Characters.Contains);
@@ -196,7 +206,7 @@ public static partial class Parser
             AddShortAlias(shortAlias);
         }
 
-        protected override Parser<T> BuildImpl()
+        protected override Parser<T> BuildImplImpl()
         {
             Func<IReadOnlyList<Token>, ParseResult<T>> func = (tokens) =>
             {
@@ -317,7 +327,7 @@ public static partial class Parser
         {
             AddShortAlias(shortAlias);
         }
-        protected override Parser<bool> BuildImpl()
+        protected override Parser<bool> BuildImplImpl()
         {
             if (IsRequired)
             {
@@ -365,7 +375,7 @@ public static partial class Parser
     public sealed class PositionalArgument<T> : Setting<T>
     {
         public PositionalArgument(string name, string description) : base(name, description, false) {}
-        public override Parser<T> Build()
+        protected override Parser<T> BuildImpl()
         {
             Func<IReadOnlyList<Token>, ParseResult<T>> func = (tokens) =>
             {
