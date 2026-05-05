@@ -1,3 +1,5 @@
+using System;
+
 namespace ParserLibrary;
 
 /// <summary>
@@ -25,5 +27,3 @@ public sealed record ValidationError(string Msg)
     Msg,
     "The provided value was of the correct type, but did not pass validation."
 );
-
-// And so on...

@@ -15,7 +15,7 @@ public static partial class Parser
         protected string Name { get; private set; }
         protected string Description { get; private set; }
         protected bool IsRequired { get; private set; }
-        private Predicate<T>? Validator;
+        private Func<T, ValidationError?>? Validator;
         protected virtual ArgumentMetadata Metadata
         {
             get => new ArgumentMetadata(
@@ -54,21 +54,22 @@ public static partial class Parser
         /// </summary>
         /// <param name="validator">A predicate validating the value. If a value
         /// passed at runtime by the user does not pass the validator,
-        /// ParseFailure is returned from the top parser.</param>
+        /// it should return an Error, @see Error.</param>
         /// <returns>This setting.</returns>
-        public Setting<T> SetValidator(Predicate<T> validator)
+        public Setting<T> SetValidator(Func<T, ValidationError?> validator)
         {
             Validator = validator;
             return this;
         }
 
-        protected bool IsValidated(T value)
+        protected ValidationError? IsValidated(T value)
         {
             if (value == null)
             {
-                return false;
+                return null;
             }
-            return Validator?.Invoke(value) ?? true;
+
+            return Validator?.Invoke(value);
         }
 
         /// <summary>
@@ -259,11 +260,12 @@ public static partial class Parser
             {
                 Token val = tokens[optIndex + 1];
                 T parsedValue = (T)Convert.ChangeType(val.RawValue, typeof(T));
-                if (!IsValidated(parsedValue))
+                ValidationError? validationError = IsValidated(parsedValue);
+                if (validationError != null)
                 {
-                    string errMsg = string.Format($"Value '{val.RawValue}' did not pass validation.");
-                    return new ParseFailure<T>(new ValidationError(errMsg));
+                    return new ParseFailure<T>(validationError);
                 }
+
                 var remaining = tokens.Where( (_, index) =>
                     index != optIndex && index != (optIndex + 1)
                 ).ToArray();
@@ -297,10 +299,10 @@ public static partial class Parser
             try
             {
                 T parsedValue = (T)Convert.ChangeType(stringValue, typeof(T));
-                if (!IsValidated(parsedValue))
+                ValidationError? validationError = IsValidated(parsedValue);
+                if (validationError != null)
                 {
-                    string errMsg = string.Format($"Value '{stringValue}' did not pass validation.");
-                    return new ParseFailure<T>(new ValidationError(errMsg));
+                    return new ParseFailure<T>(validationError);
                 }
                 var remaining = tokens.Where((_, index) => index != optIndex).ToList();
                 return new ParseSuccess<T>(parsedValue, remaining);
@@ -400,10 +402,10 @@ public static partial class Parser
             try
             {
                 T parsedValue = (T)Convert.ChangeType(val.Value, typeof(T));
-                if (!IsValidated(parsedValue))
+                ValidationError? validationError = IsValidated(parsedValue);
+                if (validationError != null)
                 {
-                    string errMsg = string.Format($"Value '{val.Value}' did not pass validation.");
-                    return new ParseFailure<T>(new ValidationError(errMsg));
+                    return new ParseFailure<T>(validationError);
                 }
                 return new ParseSuccess<T>(parsedValue, remaining);
             }
