@@ -150,7 +150,7 @@ public class EdgeCaseTests
         var option = new Parser.Option<string>("config", "Build config");
 
         // Act + Assert: short aliases must be "-X" (exactly two chars).
-        Assert.Throws<FormatException>(() => option.AddShortAlias("-cc"));
+        Assert.Throws<ArgumentException>(() => option.AddShortAlias("-cc"));
     }
 
     [Fact]
@@ -160,7 +160,7 @@ public class EdgeCaseTests
         var option = new Parser.Option<string>("config", "Build config");
 
         // Act + Assert: long aliases must start with "--" followed by a non-dash.
-        Assert.Throws<FormatException>(() => option.AddLongAlias("---bad"));
+        Assert.Throws<ArgumentException>(() => option.AddLongAlias("---bad"));
     }
 
     [Fact]

@@ -18,7 +18,7 @@ public class TypeValidationTests
         var parser = Parser.Map<int>(
             (int x) => x,
             new Parser.Option<int>("count", "Count")
-                .SetValidator(v => v > 0)
+                .SetValidator(v => v > 0 ? null : new ValidationError("Number is not positive."))
                 .Build()
         );
 
@@ -33,10 +33,11 @@ public class TypeValidationTests
     public void Setting_ValidatorPredicateFails_ReturnsParseFailure()
     {
         // Arrange
+        var errorMsg = "Not greater than 100";
         var parser = Parser.Map<int>(
             (int x) => x,
             new Parser.Option<int>("count", "Count")
-                .SetValidator(v => v > 100)
+                .SetValidator(v => v > 100 ? null : new ValidationError(errorMsg))
                 .Build()
         );
 
@@ -44,7 +45,9 @@ public class TypeValidationTests
         var result = parser.Parse(["--count", "50"]);
 
         // Assert
-        Assert.IsType<ParseFailure<int>>(result);
+        var failure = Assert.IsType<ParseFailure<int>>(result);
+        var error = Assert.IsType<ValidationError>(failure.Error);
+        Assert.Equal(errorMsg, error.Message);
     }
 
     [Theory]
@@ -55,10 +58,11 @@ public class TypeValidationTests
         int value, int min, int max)
     {
         // Arrange
+        var errMsg = "Not within range";
         var parser = Parser.Map<int>(
            (int count) => count,
            new Parser.Option<int>("count", "-n", "Count")
-               .SetValidator(v => v >= min && v <= max)
+               .SetValidator(v => (v >= min && v <= max) ? null : new ValidationError(errMsg))
                .Build()
        );
 
@@ -66,7 +70,9 @@ public class TypeValidationTests
         var result = parser.Parse(["-n", value.ToString()]);
 
         // Assert
-        Assert.IsType<ParseFailure<int>>(result);
+        var failure = Assert.IsType<ParseFailure<int>>(result);
+        var error = Assert.IsType<ValidationError>(failure.Error);
+        Assert.Equal(errMsg, error.Message);
     }
 
     [Theory]
@@ -162,7 +168,7 @@ public class TypeValidationTests
         var parser = Parser.Map<string>(
             (string format) => format,
             new Parser.Option<string>("format", "-f", "Output format")
-                .SetValidator(v => allowedFormats.Contains(v))
+                .SetValidator(v => allowedFormats.Contains(v) ? null : new ValidationError("Not an allowed format"))
                 .Build()
         );
 
@@ -181,11 +187,12 @@ public class TypeValidationTests
     {
         // Arrange
         var allowedFormats = new[] { "json", "xml", "csv" };
+        var errMsg = "Not an allowed format";
 
         var parser = Parser.Map<string>(
             (string format) => format,
             new Parser.Option<string>("format", "-f", "Output format")
-                .SetValidator(v => allowedFormats.Contains(v))
+                .SetValidator(v => allowedFormats.Contains(v) ? null : new ValidationError(errMsg))
                 .Build()
         );
 
@@ -193,6 +200,8 @@ public class TypeValidationTests
         var result = parser.Parse(["-f", input]);
 
         // Assert
-        Assert.IsType<ParseFailure<string>>(result);
+        var failure = Assert.IsType<ParseFailure<string>>(result);
+        var error = Assert.IsType<ValidationError>(failure.Error);
+        Assert.Equal(errMsg, error.Message);
     }
 }
