@@ -1,8 +1,8 @@
 ﻿namespace NumactlExample;
 
-using ParserLibrary;
 using System;
 using System.Text.RegularExpressions;
+using ParserLibrary;
 
 public record struct NumactlSettings(
     bool Show,
@@ -17,8 +17,12 @@ public record struct NumactlSettings(
 
 public class Program
 {
-    public static int RunNumactl(NumactlSettings settings)
+    public static int RunNumactl(NumactlSettings settings, string[] args)
     {
+        if (args.Length > 0)
+        {
+            settings.CommandArgs = args;
+        }
         if (settings.Hardware)
         {
             Console.WriteLine("available: 2 nodes (0-1)");
@@ -56,9 +60,11 @@ public class Program
 
     private static bool IsValidNodeList(string? input)
     {
-        if (string.IsNullOrEmpty(input)) return true;
+        if (string.IsNullOrEmpty(input))
+            return true;
 
-        if (input.Equals("all", StringComparison.OrdinalIgnoreCase)) return true;
+        if (input.Equals("all", StringComparison.OrdinalIgnoreCase))
+            return true;
 
         return Regex.IsMatch(input, @"^(\d+(-\d+)?)(,\d+(-\d+)?)*$");
     }
@@ -67,72 +73,98 @@ public class Program
     {
         // Defining primitive parsers
         var showOpt = new Parser.Flag("show", "-s", "Show current NUMA policy.")
-            .AddAlias("--show").Build();
+            .AddLongAlias("--show")
+            .Build();
 
         var hwOpt = new Parser.Flag("hardware", "-H", "Print hardware configuration.")
-            .AddAlias("--hardware").Build();
+            .AddLongAlias("--hardware")
+            .Build();
 
-        var memOpt = new Parser.Option<string>("membind", "-m", "Allocate memory from given nodes only.")
-            .AddAlias("--membind").SetFilter(IsValidNodeList).Build();
+        var memOpt = new Parser.Option<string>(
+            "membind",
+            "-m",
+            "Allocate memory from given nodes only."
+        )
+            .AddLongAlias("--membind")
+            .SetValidator(IsValidNodeList)
+            .Build();
 
-        var prefOpt = new Parser.Option<string>("preferred", "-p", "Prefer memory allocations from given node.")
-            .AddAlias("--preferred").SetFilter(IsValidNodeList).Build();
+        var prefOpt = new Parser.Option<string>(
+            "preferred",
+            "-p",
+            "Prefer memory allocations from given node."
+        )
+            .AddLongAlias("--preferred")
+            .SetValidator(IsValidNodeList)
+            .Build();
 
-        var intOpt = new Parser.Option<string>("interleave", "-i", "Interleave memory allocation across given nodes.")
-            .AddAlias("--interleave").SetFilter(IsValidNodeList).Build();
+        var intOpt = new Parser.Option<string>(
+            "interleave",
+            "-i",
+            "Interleave memory allocation across given nodes."
+        )
+            .AddLongAlias("--interleave")
+            .SetValidator(IsValidNodeList)
+            .Build();
 
         var physOpt = new Parser.Option<string>("physcpubind", "-C", "Run on given CPUs only.")
-            .AddAlias("--physcpubind").SetFilter(IsValidNodeList).Build();
+            .AddLongAlias("--physcpubind")
+            .SetValidator(IsValidNodeList)
+            .Build();
 
         var cmdArg = new Parser.PositionalArgument<string>("command", "Command to run.")
-            .Required().Build();
-
-        var argsArg = new Parser.PositionalArgument<string[]>("arguments", "Arguments to the command.")
+            .Required()
             .Build();
 
         // Defining info parser, this accepts only the flags for showing info (show, hardware) and fails if any command is provided.
         var infoParser = Parser.Map<NumactlSettings>(
-            (bool show, bool hw) => new NumactlSettings(show, hw, null, null, null, null, null, null),
-            showOpt, hwOpt
+            (bool show, bool hw) =>
+                new NumactlSettings(show, hw, null, null, null, null, null, null),
+            showOpt,
+            hwOpt
         );
 
         // Defining execution Parsers. Each parser represents an exclusive parsing path (mutually exclusive)
         // Path A: Command + Membind (-m)
         var execMem = Parser.Map<NumactlSettings>(
-            (string mem, string phys, string cmd, string[] args) => new NumactlSettings(false, false, mem, null, null, phys, cmd, args),
-            memOpt, physOpt, cmdArg, argsArg
+            (string mem, string phys, string cmd) =>
+                new NumactlSettings(false, false, mem, null, null, phys, cmd, null),
+            memOpt,
+            physOpt,
+            cmdArg
         );
 
         // Path B: Command + Preferred (-p)
         var execPref = Parser.Map<NumactlSettings>(
-            (string pref, string phys, string cmd, string[] args) =>
-                new NumactlSettings(false, false, null, pref, null, phys, cmd, args),
-            prefOpt, physOpt, cmdArg, argsArg
+            (string pref, string phys, string cmd) =>
+                new NumactlSettings(false, false, null, pref, null, phys, cmd, null),
+            prefOpt,
+            physOpt,
+            cmdArg
         );
 
         // Path C: Command + Interleave (-i)
         var execInt = Parser.Map<NumactlSettings>(
-            (string inter, string phys, string cmd, string[] args) =>
-                new NumactlSettings(false, false, null, null, inter, phys, cmd, args),
-            intOpt, physOpt, cmdArg, argsArg
+            (string inter, string phys, string cmd) =>
+                new NumactlSettings(false, false, null, null, inter, phys, cmd, null),
+            intOpt,
+            physOpt,
+            cmdArg
         );
 
         // Path D: Command without any memory policy
         var execNone = Parser.Map<NumactlSettings>(
-            (string phys, string cmd, string[] args) =>
-                new NumactlSettings(false, false, null, null, null, phys, cmd, args),
-            physOpt, cmdArg, argsArg
+            (string phys, string cmd) =>
+                new NumactlSettings(false, false, null, null, null, phys, cmd, null),
+            physOpt,
+            cmdArg
         );
 
         // Final combination using the .Or() combinator
-        // The code evaluates parsers top to bottom. If the user provides a command, infoParser fails 
-        // and the next one is tried. If the user provides both "-m" and "-p", all exec parsers 
+        // The code evaluates parsers top to bottom. If the user provides a command, infoParser fails
+        // and the next one is tried. If the user provides both "-m" and "-p", all exec parsers
         // will fail because none of them are mapped to accept both simultaneously.
-        return infoParser
-            .Or(execMem)
-            .Or(execPref)
-            .Or(execInt)
-            .Or(execNone);
+        return infoParser.Or(execMem).Or(execPref).Or(execInt).Or(execNone);
     }
 
     public static int Main(string[] args)
@@ -147,19 +179,18 @@ public class Program
 
         return parser.Parse(args) switch
         {
-            ParseSuccess<NumactlSettings> success => RunNumactl(success.Value),
+            ParseSuccess<NumactlSettings> success => RunNumactl(
+                success.Value,
+                success.GetRemainingArgs()
+            ),
             ParseFailure<NumactlSettings> failure => HandleErrors(failure),
-            _ => throw new Exception("Unknown return type")
+            _ => throw new Exception("Unknown return type"),
         };
     }
 
     private static int HandleErrors(ParseFailure<NumactlSettings> failure)
     {
-        foreach (var error in failure.Errors)
-        {
-            Console.WriteLine($"numactl: {error.Message}");
-        }
-
+        Console.WriteLine($"numactl: {failure.Error.Message}");
         Console.WriteLine("Try 'numactl --help' for more information.");
         return 1;
     }

@@ -1,0 +1,41 @@
+image: mcr.microsoft.com/dotnet/sdk:8.0
+
+stages:
+  - build
+  - format
+  - test
+
+build_job:
+  stage: build
+  script:
+    - dotnet build --configuration Release
+  artifacts:
+    paths:
+      - "**/bin/Release/"
+
+format_job:
+  stage: format
+  script:
+    - dotnet tool restore
+    - dotnet csharpier check .
+
+test_inhouse_job:
+  stage: test
+  dependencies:
+    - build_job
+  script:
+    - dotnet test ParserLibrary.InHouseTests --no-build --configuration Release
+
+test_job:
+  stage: test
+  dependencies:
+    - build_job
+  script:
+    - dotnet test ParserLibrary.Tests --no-build --configuration Release
+
+test_other_job:
+  stage: test
+  dependencies:
+    - build_job
+  script:
+    - dotnet test ParserLibrary.TestsOther --no-build --configuration Release
