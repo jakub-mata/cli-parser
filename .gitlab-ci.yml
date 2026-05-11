@@ -25,3 +25,10 @@ test_job:
     - build_job
   script:
     - dotnet test ParserLibrary.Tests --no-build --configuration Release
+
+test_s05_job:
+  stage: test
+  dependencies:
+    - build_job
+  script:
+    - dotnet test ParserLibrary/tests/ParserLibrary.S05Tests.csproj --no-build --configuration Release
