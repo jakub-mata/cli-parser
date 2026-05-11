@@ -4,9 +4,10 @@ A command-line argument parser based on parser combinators. Our name is not inno
 
 ## Content
 
-- [Prerequisities](#prerequisites)
+- [Prerequisites](#prerequisites)
 - [Project Structure](#project-structure)
 - [Build](#build)
+- [Run tests](#run-tests)
 - [Description](#description)
 - [Example Usage](#example-usage)
     - [Simple greet parser](#simple-greet-parser)
@@ -27,21 +28,40 @@ A command-line argument parser based on parser combinators. Our name is not inno
 - .NET 8.0 SDK or higher
 
 ## Project Structure
-- `ParserLibrary/` - The parser library
-- `ExampleProgram/` - Example demonstrating library usage
-- `build/` - Contains build scripts and CI configuration
+- `ParserLibrary/` - the parser library
+- `ExampleProgram/` - example demonstrating library usage
+- `NumactlExample/` - second example, a partial reimplementation of the `numactl(1)` CLI
+- `ParserLibrary.InHouseTests/` - unit tests written by the team
+- `ParserLibrary.Tests/` - external API tests integrated from `checkpoint/api-testing-s06`
+- `ParserLibrary.TestsOther/` - external API tests integrated from `checkpoint/api-testing-s05`
+- `build/` - output directory for the built library
 
 ## Build
-To build these programs, run:
+To build everything from the repository root:
 
 ```
-dotnet build
+dotnet build --configuration Release
 ```
 
-And to run the `ExampleProgram`, run:
+To run the `ExampleProgram`:
 
 ```
 dotnet run --project ExampleProgram
+```
+
+## Run tests
+All three test projects run from the repository root with a single command:
+
+```
+dotnet test --configuration Release
+```
+
+Or one project at a time, e.g.:
+
+```
+dotnet test ParserLibrary.InHouseTests --configuration Release
+dotnet test ParserLibrary.Tests       --configuration Release
+dotnet test ParserLibrary.TestsOther  --configuration Release
 ```
 
 ## Description
@@ -150,7 +170,7 @@ var configurationParser = new Parser.Option<string>("configuration", "Build conf
 
 // Or equivalently, using the short alias constructor
 // Parser.Option(string name, string shortAlias, string description)
-/var configurationParser = new Parser.Option<string>("configuration", "-c", "Build configuration").Default("Debug").Build();
+var configurationParser = new Parser.Option<string>("configuration", "-c", "Build configuration").Default("Debug").Build();
 ```
 3. *flags*: boolean switches. Their format is identical to an option.
 ```cs
