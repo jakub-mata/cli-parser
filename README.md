@@ -23,6 +23,7 @@ A command-line argument parser based on parser combinators. Our name is not inno
     - [Running a Parser](#running-a-parser)
     - [Tokenization](#tokenization)
     - [Builder Pattern](#builder-pattern)
+- [Extension Points](#extension-points)
 
 ## Prerequisites
 - .NET 8.0 SDK or higher
@@ -248,6 +249,14 @@ Note you're allowed to only run `.Parse()` on your main parser and handle the re
 ### Builder Pattern
 *Options*, *flags*, and *positional arguments* are defined by their constructors and any such object is instantly valid. However, additional behaviour can be stacked up using the following builder methods:
 - `.AddDefault(T value)` or `Default(T value)`: sets the default value of an option or a parameter. Types must match.
-- `.SetValidator(Func<T, ValidationError?> validator)`: Set a condition on the given value. For example, the validator predicate can
-define a range of accepted values.
+- `.SetValidator(Func<T, ValidationError?> validator)`: Set a condition on the given value. For example, the validator predicate can define a range of accepted values.
 - `.Required()`: makes an option or a parameter required. Flags cannot be required. 
+
+## Extension Points
+If you desire to extend the current functionality, you can do so in:
+- `ParserExtensions`: a static class where you can define additional behaviour, such as speacial combinators (e.g. the current version does not support parsing multiple values for the same option. If needed, a self-defined `.Multiple` combinator is the expected solution.)
+- `ParserPriority`: a non-primitive parser combines many parsers together. Although the library aims to be declarative, a weird behavior may arise when `.Map()` maps parser in a certain order (e.g. if positional arguments are put in front of option, its parsers "eat-up" all options). The default [parser priority](./ParserLibrary/src/ParserPriority.cs) is to parse positional arguments last. However, you may define you own.
+
+
+
+
