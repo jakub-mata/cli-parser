@@ -131,8 +131,6 @@ See [example git command program](./ExampleProgram/src/Program.cs).
 - result-oriented: no clunky `try catch` - parsing does not throw exceptions. Parsing returns a discriminated union (`ParseSuccess`, `ParseFailure`, or `MatchFailure`).
 
 ## Limitations
-- No support for custom error messages (e.g. you cannot specify a custom error message for a failed validator)
-- Type mismatches between `Option<T>`/`PositionalArgument<T>` and unparsable types are detected at runtime, not compile time
 - `Map()` does not verify at compile time that the number and types of parsers match the factory function — mismatches result in runtime errors
 
 ## API Description
@@ -163,7 +161,7 @@ following positional arguments.
 // Parser.Argument(string name, string description)
 var projectPathParser = new Parser.Argument<string>("project_path", "Path to the .csproj file").Build();
 ```
-2. *options*: either short, long, or both. The `name` is automatically registered as a long alias (`--name`). Short aliases can be added via `.AddShortAlias()` and additional long aliases via `.AddLongAlias()`. Short options must begin with `-`, followed by exactly one non `-` ASCII character. Long options begin with `--`, followed by one non `-` ASCII character and then by one or more ASCII characters. `-h` and `--help` are reserved and already predefined to display a help description - they must not be overwritten. A help description is also shown when the array of arguments is empty.
+2. *options*: either short, long, or both. The `name` is automatically registered as a long alias (`--name`). Short aliases can be added via `.AddShortAlias()` and additional long aliases via `.AddLongAlias()`. Short options must begin with `-`, followed by exactly one non `-` ASCII character. Long options begin with `--`, followed by one non `-` ASCII character and then by one or more ASCII characters. Names of options (defined in the constructor) are also considered a long option - in this case, preceding dashes are not passed. `-h` and `--help` are reserved and already predefined to display a help description - they must not be overwritten. A help description is also shown when the array of arguments is empty.
 ```cs
 // Parser.Option(string name, string description)
 var configurationParser = new Parser.Option<string>("configuration", "Build configuration").AddShortAlias("-c").Default("Debug").Build();
@@ -180,7 +178,7 @@ The `.Build()` methods must be called to instantiate the parser. As seen in the 
 
 #### Edge cases
 - if a parameter is defined more than once on the command line, it is not considered erroneous - only its first occurence is taken into account
-- two options or flags cannot share the same switches, otherwise an exception is thrown
+- two options or flags in the same parser (bound together by `Map()`) cannot share the same switches, otherwise an exception is thrown
 
 ### Composition
 To build the final parser, you compose individual (primitive) parser together using the `Map()` method, which returns a `Parser<T>` class (e.g. `Parser<BuildSettings>`) representing the parser. It takes in a factory function for `Settings`, followed by the exact amount of parsers needed to satisfy the function. Notice that the factory function allows you to explicitely specify how to marshall parsed values and use them to instantiate your `Setting`. Values
@@ -248,8 +246,8 @@ Note you're allowed to only run `.Parse()` on your main parser and handle the re
 *Parser* support chaining of flags: `rm -rf` is equal to `rm -r -f`. However, all other combinations of parameters must be separated with a space. Specifying values for options can be done with or without a space (`-v1` or `-v 1`).
 
 ### Builder Pattern
-*Options*, *flags*, and *positional arguments* are defined by their constructors. However, additional behaviour can be stacked up using the following builder methods:
-- `.Default(T value)`: sets the default value of an option or a parameter. Types must match.
-- `.Validator(Predicate<T> validator)`: Set a condition on the given value. For example, the validator predicate can
+*Options*, *flags*, and *positional arguments* are defined by their constructors and any such object is instantly valid. However, additional behaviour can be stacked up using the following builder methods:
+- `.AddDefault(T value)` or `Default(T value)`: sets the default value of an option or a parameter. Types must match.
+- `.SetValidator(Func<T, ValidationError?> validator)`: Set a condition on the given value. For example, the validator predicate can
 define a range of accepted values.
 - `.Required()`: makes an option or a parameter required. Flags cannot be required. 
