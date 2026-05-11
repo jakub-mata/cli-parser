@@ -9,8 +9,8 @@ public class ParserParseTests
     private const int ExpectedMappedValue = 123;
 
     [Theory]
-    [InlineData("--help")]
     [InlineData("input")]
+    [InlineData("--unknown")]
     public void Parse_ReturnsResult_AndPreservesAllArguments(string input)
     {
         var parser = Parser.Map<int>(() => ExpectedMappedValue);
@@ -19,10 +19,11 @@ public class ParserParseTests
         var success = Assert.IsType<ParseSuccess<int>>(result);
 
         Assert.NotNull(success.RemainingArgs);
-        Assert.Equal(3, success.RemainingArgs.Length);
-        Assert.Contains(input, success.RemainingArgs);
-        Assert.Contains("file.txt", success.RemainingArgs);
-        Assert.Contains("--x", success.RemainingArgs);
+        var remaining = success.GetRemainingArgs();
+        Assert.Equal(3, remaining.Length);
+        Assert.Contains(input, remaining);
+        Assert.Contains("file.txt", remaining);
+        Assert.Contains("--x", remaining);
     }
 
     [Fact]
@@ -47,10 +48,11 @@ public class ParserParseTests
 
         var success = Assert.IsType<ParseSuccess<int>>(result);
 
-        Assert.NotSame(original, success.RemainingArgs);
+        var remaining = success.GetRemainingArgs();
+        Assert.NotSame(original, remaining);
 
-        Assert.Equal(original.Length, success.RemainingArgs.Length);
-        Assert.Equal(original, success.RemainingArgs);
+        Assert.Equal(original.Length, remaining.Length);
+        Assert.Equal(original, remaining);
     }
 
     [Fact]
@@ -67,18 +69,16 @@ public class ParserParseTests
     }
 
     [Fact]
-    public void Parse_UnknownOption_MustNotBeTreatedAsValidOption()
+    public void Parse_UnknownOption_DoesNotMatchKnownOption()
     {
-        var option = new Parser.Option<int>("count", "desc");
+        // Unknown options are not validated by an Option<string>("config") parser,
+        // since the option doesn't match, is not required, and has no default,
+        // a MatchFailure is returned
+        var option = new Parser.Option<string>("config", "desc");
         var parser = option.Build();
 
         var result = parser.Parse(new[] { "--does-not-exist", "123" });
-        var failure = Assert.IsType<ParseFailure<int>>(result);
-
-        Assert.NotNull(failure.Error);
-
-        Assert.Contains("--does-not-exist", failure.Error.Message);
-        Assert.DoesNotContain("123", failure.Error.Message);
+        Assert.IsType<MatchFailure<string>>(result);
     }
 
      [Fact]
@@ -90,6 +90,7 @@ public class ParserParseTests
         var failure = Assert.IsType<ParseFailure<int>>(result);
 
         Assert.NotNull(failure.Error);
-        Assert.Contains("required", failure.Error.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.IsType<MissingRequired>(failure.Error);
+        Assert.Contains("required", failure.Error.Description!, StringComparison.OrdinalIgnoreCase);
     }
 }

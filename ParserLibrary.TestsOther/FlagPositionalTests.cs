@@ -17,7 +17,8 @@ public class FlagPositionalTests
         var result = built.Parse(new[] { alias, "sample"});
         var success = Assert.IsType<ParseSuccess<bool>>(result);
         Assert.True(success.Value);
-        Assert.Empty(success.RemainingArgs);
+        Assert.Single(success.RemainingArgs);
+        Assert.Equal("sample", success.GetRemainingArgs()[0]);
     }
 
     [Theory]
@@ -28,10 +29,10 @@ public class FlagPositionalTests
         var arg = new Parser.PositionalArgument<string>(name, "desc").Required();
 
         var built = arg.Build();
-        var result = built.Parse(Array.Empty<string>());
+        var result = built.Parse(System.Array.Empty<string>());
         var failure = Assert.IsType<ParseFailure<string>>(result);
         Assert.NotNull(failure.Error);
-        Assert.IsType<ArgumentException>(failure.Error);
-        Assert.Contains("required", failure.Error.Message);
+        Assert.IsType<MissingRequired>(failure.Error);
+        Assert.Contains("required", failure.Error.Description!, System.StringComparison.OrdinalIgnoreCase);
     }
 }

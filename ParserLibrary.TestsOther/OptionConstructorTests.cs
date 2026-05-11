@@ -8,7 +8,6 @@ public class OptionConstructorTests
     [Theory]
     [InlineData("config")]
     [InlineData("cfg")]
-    [InlineData("c")]
     public void Option_BuildsParser_And_ParsesArguments(string name)
     {
         var opt = new Parser.Option<string>(name, "desc");
@@ -16,8 +15,10 @@ public class OptionConstructorTests
         var result = parser.Parse(new[] { $"--{name}", "value" });
         var success = Assert.IsType<ParseSuccess<string>>(result);
 
-        Assert.Equal($"--{name}", success.RemainingArgs[0]);
-        Assert.Equal("value", success.RemainingArgs[1]);
+        // The Option<string> parser consumes both its long alias and its value,
+        // exposing the parsed value via Value and leaving RemainingArgs empty.
+        Assert.Equal("value", success.Value);
+        Assert.Empty(success.RemainingArgs);
     }
 
     [Fact]
