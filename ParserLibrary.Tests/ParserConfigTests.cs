@@ -1,5 +1,5 @@
-using Xunit;
 using ParserLibrary;
+using Xunit;
 
 namespace ParserLibrary.Tests;
 
@@ -67,9 +67,7 @@ public class ParserConfigTests
     [Fact]
     public void ParserBuilder_FlagMarkedAsRequired_ThrowsException()
     {
-        Assert.ThrowsAny<Exception>(() =>
-            new Parser.Flag("verbose", "Verbose").Required().Build()
-        );
+        Assert.ThrowsAny<Exception>(() => new Parser.Flag("verbose", "Verbose").Required().Build());
     }
 
     [Fact]
@@ -89,7 +87,10 @@ public class ParserConfigTests
     [InlineData("", "Valid description")]
     [InlineData("valid-name", "")]
     [InlineData(" ", " ")]
-    public void Option_WithEmptyNameOrDescription_ThrowsArgumentException(string name, string description)
+    public void Option_WithEmptyNameOrDescription_ThrowsArgumentException(
+        string name,
+        string description
+    )
     {
         Assert.Throws<ArgumentException>(() =>
         {

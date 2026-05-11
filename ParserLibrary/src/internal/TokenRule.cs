@@ -5,18 +5,22 @@ namespace ParserLibrary.Internal;
 public abstract record Token(string RawValue);
 
 public record OptionToken(string Name) : Token(Name);
+
 public record ValueToken(string Value) : Token(Value);
+
 public record ShortGroupToken(string Characters) : Token("-" + Characters);
+
 public record HelpToken() : Token("--help");
 
 internal static class TokenIdentifier
 {
     public static bool IsTerminator(string arg) => arg == "--";
+
     public static bool IsLongOption(string arg) => arg.StartsWith("--") && !IsTerminator(arg);
 
-    public static bool IsShortOption(string arg) => arg.StartsWith('-') && !IsTerminator(arg) && !IsLongOption(arg);
+    public static bool IsShortOption(string arg) =>
+        arg.StartsWith('-') && !IsTerminator(arg) && !IsLongOption(arg);
 }
-
 
 public class TokenizerContext
 {
@@ -36,10 +40,10 @@ public class TerminatedValueRule : ITokenRule
         if (context.IsTerminated)
         {
             tokens = [new ValueToken(arg)];
-            return true; 
+            return true;
         }
         tokens = [];
-        return false; 
+        return false;
     }
 }
 
@@ -62,7 +66,7 @@ public class TerminatorRule : ITokenRule
 }
 
 public class HelpRule : ITokenRule
-{ 
+{
     public bool TryTokenize(string arg, TokenizerContext context, out IEnumerable<Token> tokens)
     {
         if (IsHelpRequested(arg))
@@ -73,6 +77,7 @@ public class HelpRule : ITokenRule
         tokens = [];
         return false;
     }
+
     private static bool IsHelpRequested(string arg) => arg == "-h" || arg == "--help";
 }
 
@@ -90,10 +95,9 @@ public class LongOptionRegularRule : ITokenRule
             return false;
         }
         tokens = [new OptionToken(arg)];
-        return true; 
+        return true;
     }
 }
-
 
 /// <summary>
 /// LongOptionWithEqualSignRule describes long options (except for flags!) in the
@@ -112,8 +116,10 @@ public class LongOptionWithEqualSignRule : ITokenRule
         tokens = [new OptionToken(arg[0..equalSignIdx]), new ValueToken(arg[(equalSignIdx + 1)..])];
         return true;
     }
-    private static bool IsLongOptionWithEqualSign(string arg) => 
+
+    private static bool IsLongOptionWithEqualSign(string arg) =>
         TokenIdentifier.IsLongOption(arg) && arg.IndexOf('=') >= minEqualSignIdx;
+
     private static readonly int minEqualSignIdx = 4;
 }
 
@@ -131,10 +137,9 @@ public class ShortOptionRegularRule : ITokenRule
             return false;
         }
         tokens = [new ShortGroupToken(arg[1..])];
-        return true; 
+        return true;
     }
 }
-
 
 /// <summary>
 /// ShortOptionWithEqualSignRule describes short options (except for flags!) in the
@@ -152,8 +157,10 @@ public class ShortOptionWithEqualSignRule : ITokenRule
         tokens = [new OptionToken(arg[0..equalSignIdx]), new ValueToken(arg[(equalSignIdx + 1)..])];
         return true;
     }
-    private static bool IsShortOptionWithEqualSign(string arg) => 
+
+    private static bool IsShortOptionWithEqualSign(string arg) =>
         TokenIdentifier.IsShortOption(arg) && arg.IndexOf('=') == equalSignIdx;
+
     private static readonly int equalSignIdx = 2;
 }
 
@@ -169,4 +176,3 @@ public class FallbackRule : ITokenRule
         return true;
     }
 }
-

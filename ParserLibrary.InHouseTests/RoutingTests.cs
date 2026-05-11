@@ -5,6 +5,7 @@ using System;
 public class RoutingTests
 {
     public record PushSettings(string Remote);
+
     public record CommitSettings(string Message);
 
     [Fact]
@@ -18,9 +19,13 @@ public class RoutingTests
         );
 
         var appParser = Parser.SubCommand(
-            "commit", 
-            commitParser, 
-            (settings) => { wasCalled = true; return 0; }, 
+            "commit",
+            commitParser,
+            (settings) =>
+            {
+                wasCalled = true;
+                return 0;
+            },
             "Commits code"
         );
 
@@ -28,10 +33,10 @@ public class RoutingTests
 
         // Act
         var result = appParser.Parse(args);
-        
+
         // Assert
         var success = Assert.IsType<ParseSuccess<Func<int>>>(result);
-        
+
         // Execute the returned callback
         int exitCode = success.Value();
         Assert.Equal(0, exitCode);
@@ -43,16 +48,22 @@ public class RoutingTests
     {
         // Arrange
         var pushParser = Parser.SubCommand(
-            "push", 
-            Parser.Map<PushSettings>((string r) => new PushSettings(r), new Parser.PositionalArgument<string>("remote", "r").Build()),
-            (s) => 1, 
+            "push",
+            Parser.Map<PushSettings>(
+                (string r) => new PushSettings(r),
+                new Parser.PositionalArgument<string>("remote", "r").Build()
+            ),
+            (s) => 1,
             "Push"
         );
 
         var commitParser = Parser.SubCommand(
-            "commit", 
-            Parser.Map<CommitSettings>((string m) => new CommitSettings(m), new Parser.Option<string>("message", "-m", "msg").Build()),
-            (s) => 2, 
+            "commit",
+            Parser.Map<CommitSettings>(
+                (string m) => new CommitSettings(m),
+                new Parser.Option<string>("message", "-m", "msg").Build()
+            ),
+            (s) => 2,
             "Commit"
         );
 

@@ -23,18 +23,21 @@ public static class ParserExtensions
             return firstResult.Match<ParseResult<T>>(
                 onSuccess: (value, remaining) => new ParseSuccess<T>((T)value, remaining),
                 onFailure: (error) => new ParseFailure<T>(error),
-                onMatchFailure: () => second.ParseRaw(tokens).Match<ParseResult<T>>(
-                    onSuccess: (value, remaining) => new ParseSuccess<T>((T)value, remaining),
-                    onFailure: (error) => new ParseFailure<T>(error),
-                    onMatchFailure: () => new MatchFailure<T>()
-                )
+                onMatchFailure: () =>
+                    second
+                        .ParseRaw(tokens)
+                        .Match<ParseResult<T>>(
+                            onSuccess: (value, remaining) =>
+                                new ParseSuccess<T>((T)value, remaining),
+                            onFailure: (error) => new ParseFailure<T>(error),
+                            onMatchFailure: () => new MatchFailure<T>()
+                        )
             );
         };
 
         var combinedMeta = first.Metadata.Concat(second.Metadata).ToList();
         return new Parser<T>(func, combinedMeta);
     }
-
 
     /// <summary>
     /// Runs the callback function returned from Parse upon success, displays --help
@@ -45,20 +48,22 @@ public static class ParserExtensions
     public static int Run(this Parser<Func<int>> parser, ParseResult<Func<int>> result)
     {
         return result.Match(
-             onSuccess: (callback, _) => callback(),
-             onFailure: HandleParseFailure,
-             onMatchFailure: () =>
-             {
+            onSuccess: (callback, _) => callback(),
+            onFailure: HandleParseFailure,
+            onMatchFailure: () =>
+            {
                 if (parser._helpWasRequested)
                 {
                     Parser.PrintHelp(parser);
                     return 0;
                 }
                 return HandleMatchFailure();
-             }
+            }
         );
     }
-    private static int HandleParseFailure(Error error) {
+
+    private static int HandleParseFailure(Error error)
+    {
         Console.ForegroundColor = ConsoleColor.Red;
         Console.WriteLine("Error: " + error.Message);
         if (!string.IsNullOrEmpty(error.Description))

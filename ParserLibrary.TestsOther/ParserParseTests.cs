@@ -81,7 +81,7 @@ public class ParserParseTests
         Assert.IsType<MatchFailure<string>>(result);
     }
 
-     [Fact]
+    [Fact]
     public void Parse_RequiredOption_MissingInput_ReturnsFailureWithError()
     {
         var option = new Parser.Option<int>("count", "desc").Required();

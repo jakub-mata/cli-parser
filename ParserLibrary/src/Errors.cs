@@ -12,18 +12,11 @@ public abstract record Error(string Message, string? Description);
 
 /* Definitions of various errors */
 
-public sealed record TypeCastError(string Msg) 
-: Error(
-    Msg,
-    "The provided argument cannot be cast to the desired type."
-);
+public sealed record TypeCastError(string Msg)
+    : Error(Msg, "The provided argument cannot be cast to the desired type.");
+
 public sealed record MissingRequired(string Msg)
-: Error(
-    Msg,
-    "A required argument or parameter is missing."
-);
+    : Error(Msg, "A required argument or parameter is missing.");
+
 public sealed record ValidationError(string Msg)
-: Error(
-    Msg,
-    "The provided value was of the correct type, but did not pass validation."
-);
+    : Error(Msg, "The provided value was of the correct type, but did not pass validation.");

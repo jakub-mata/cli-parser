@@ -1,5 +1,5 @@
-﻿using Xunit;
-using ParserLibrary;
+﻿using ParserLibrary;
+using Xunit;
 
 namespace ParserLibrary.Tests;
 
@@ -10,7 +10,10 @@ public class PlainArgumentTests
     [InlineData(new[] { "alpha", "beta" }, "alpha", "beta")]
     [InlineData(new[] { "one", "two" }, "one", "two")]
     public void PositionalArgument_MultipleArgs_AreAssignedInOrder(
-        string[] args, string expectedFirst, string expectedSecond)
+        string[] args,
+        string expectedFirst,
+        string expectedSecond
+    )
     {
         // Arrange
         var parser = Parser.Map<(string a, string b)>(
@@ -29,16 +32,18 @@ public class PlainArgumentTests
     }
 
     public static IEnumerable<object[]> VariadicArgsData =>
-    [
-        [new[] { "cmd", "a" }, new[] { "a" }],
-        [new[] { "cmd", "a", "b" }, new[] { "a", "b" }],
-        [new[] { "cmd", "a", "b", "c" }, new[] { "a", "b", "c" }],
-    ];
+        [
+            [new[] { "cmd", "a" }, new[] { "a" }],
+            [new[] { "cmd", "a", "b" }, new[] { "a", "b" }],
+            [new[] { "cmd", "a", "b", "c" }, new[] { "a", "b", "c" }],
+        ];
 
     [Theory]
     [MemberData(nameof(VariadicArgsData))]
     public void PositionalArgument_VariadicArray_CapturesAllTrailingArgs(
-        string[] args, string[] expectedTrailing)
+        string[] args,
+        string[] expectedTrailing
+    )
     {
         // Arrange
         var parser = Parser.Map<string>(
@@ -74,7 +79,10 @@ public class PlainArgumentTests
     [Theory]
     [InlineData(new[] { "cmd", "--", "-v" }, new[] { "-v" })]
     [InlineData(new[] { "cmd", "--", "-a", "-b" }, new[] { "-a", "-b" })]
-    [InlineData(new[] { "cmd", "pre-terminator", "--", "--flag" }, new[] { "pre-terminator", "--flag" })]
+    [InlineData(
+        new[] { "cmd", "pre-terminator", "--", "--flag" },
+        new[] { "pre-terminator", "--flag" }
+    )]
     public void Delimiter_DoubleDash_ForcesArgumentsToPlain(string[] args, string[] expected)
     {
         // Arrange

@@ -12,8 +12,8 @@ public interface IParserSortStrategy
 
 public class PositionalLastStrategy : IParserSortStrategy
 {
-    public IEnumerable<IndexedParser> Sort(SelfDescripting[] parsers)
-        => parsers
+    public IEnumerable<IndexedParser> Sort(SelfDescripting[] parsers) =>
+        parsers
             .Select((parser, index) => new IndexedParser(index, parser))
-            .OrderByDescending(ip => ip.Parser.Metadata.Any(m => m.Name.StartsWith('-'))); 
+            .OrderByDescending(ip => ip.Parser.Metadata.Any(m => m.Name.StartsWith('-')));
 }

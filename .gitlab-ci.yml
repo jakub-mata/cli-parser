@@ -2,6 +2,7 @@ image: mcr.microsoft.com/dotnet/sdk:8.0
 
 stages:
   - build
+  - format
   - test
 
 build_job:
@@ -11,6 +12,12 @@ build_job:
   artifacts:
     paths:
       - "**/bin/Release/"
+
+format_job:
+  stage: format
+  script:
+    - dotnet tool restore
+    - dotnet csharpier check .
 
 test_inhouse_job:
   stage: test

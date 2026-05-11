@@ -44,7 +44,7 @@ public class PrimitiveParserTests
         var parser = new Parser.Option<string>("config", "Build config")
             .AddDefault(fallback)
             .Build();
-            
+
         string[] args = ["--unrelated-flag"];
 
         // Act
@@ -86,8 +86,8 @@ public class PrimitiveParserTests
         // Assert
         var success = Assert.IsType<ParseSuccess<string>>(result);
         Assert.Equal("Debug", success.Value); // Takes precedence over option since it is not defined
-        
+
         // It should have left the options alone
-        Assert.Equal(3, success.RemainingArgs.Count); 
+        Assert.Equal(3, success.RemainingArgs.Count);
     }
 }

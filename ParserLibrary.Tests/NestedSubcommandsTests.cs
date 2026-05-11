@@ -17,7 +17,8 @@ public class NestedSubcommandsTests
     public void Or_EachSubcommand_MatchesCorrectHandler(string cmd, int expectedExitCode)
     {
         // Arrange
-        var parser = Parser.SubCommand("build", SimpleStringParser("path"), _ => 0, "Build")
+        var parser = Parser
+            .SubCommand("build", SimpleStringParser("path"), _ => 0, "Build")
             .Or(Parser.SubCommand("test", SimpleStringParser("path"), _ => 1, "Test"));
 
         // Act
@@ -32,7 +33,8 @@ public class NestedSubcommandsTests
     public void Or_UnrecognizedSubcommand_ReturnsMatchFailure()
     {
         // Arrange
-        var parser = Parser.SubCommand("build", SimpleStringParser("path"), _ => 0, "Build")
+        var parser = Parser
+            .SubCommand("build", SimpleStringParser("path"), _ => 0, "Build")
             .Or(Parser.SubCommand("test", SimpleStringParser("path"), _ => 1, "Test"));
 
         // Act
@@ -82,12 +84,19 @@ public class NestedSubcommandsTests
         var subcommandParser = Parser.SubCommand<string, string>(
             "build",
             SimpleStringParser("path"),
-            (output, path) => { capturedOutput = output; capturedPath = path; return 0; },
+            (output, path) =>
+            {
+                capturedOutput = output;
+                capturedPath = path;
+                return 0;
+            },
             "Build"
         );
 
         // Act
-        var result = subcommandParser.WithGlobals(globalParser).Parse(["-o", "dist", "build", "src/"]);
+        var result = subcommandParser
+            .WithGlobals(globalParser)
+            .Parse(["-o", "dist", "build", "src/"]);
 
         // Assert
         var success = Assert.IsType<ParseSuccess<Func<int>>>(result);

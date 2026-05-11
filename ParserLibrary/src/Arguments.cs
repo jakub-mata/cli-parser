@@ -1,10 +1,9 @@
-using System.Collections.Generic;
 using System;
-using ParserLibrary.Internal;
+using System.Collections.Generic;
 using System.Linq;
+using ParserLibrary.Internal;
 
 namespace ParserLibrary;
-
 
 using Alias = HashSet<string>;
 
@@ -18,21 +17,11 @@ public static partial class Parser
         private Func<T, ValidationError?>? Validator;
         protected virtual ArgumentMetadata Metadata
         {
-            get => new ArgumentMetadata(
-                Name,
-                [Name],
-                Description,
-                typeof(T).Name,
-                IsRequired,
-                null
-            );
+            get =>
+                new ArgumentMetadata(Name, [Name], Description, typeof(T).Name, IsRequired, null);
         }
 
-        protected Setting(
-            string name,
-            string description,
-            bool isRequired
-        )
+        protected Setting(string name, string description, bool isRequired)
         {
             Name = name;
             Description = description;
@@ -86,8 +75,11 @@ public static partial class Parser
         }
 
         protected abstract Parser<T> BuildImpl();
+
         private static bool IsOnlyWhiteSpace(string s) => s.Trim().Length == 0;
-        private bool IsSettingStateInvalid() => IsOnlyWhiteSpace(Name) || IsOnlyWhiteSpace(Description);
+
+        private bool IsSettingStateInvalid() =>
+            IsOnlyWhiteSpace(Name) || IsOnlyWhiteSpace(Description);
     }
 
     public abstract class OptionType<T> : Setting<T>
@@ -97,21 +89,19 @@ public static partial class Parser
 
         protected override ArgumentMetadata Metadata
         {
-            get => new ArgumentMetadata(
-                Name,
-                Aliases.ToArray(),
-                Description,
-                typeof(T).Name,
-                IsRequired,
-                _default?.ToString()
-            );
+            get =>
+                new ArgumentMetadata(
+                    Name,
+                    Aliases.ToArray(),
+                    Description,
+                    typeof(T).Name,
+                    IsRequired,
+                    _default?.ToString()
+                );
         }
 
-        protected OptionType(
-            string name,
-            string description,
-            bool isRequired
-        ) : base($"--{name}", description, isRequired)
+        protected OptionType(string name, string description, bool isRequired)
+            : base($"--{name}", description, isRequired)
         {
             Aliases = [$"--{name}"];
         }
@@ -166,7 +156,9 @@ public static partial class Parser
         {
             if (!AreAliasesValid())
             {
-                throw new ArgumentException("at least one of the aliases is neither a short nor a long option or is a reserved keyword");
+                throw new ArgumentException(
+                    "at least one of the aliases is neither a short nor a long option or is a reserved keyword"
+                );
             }
             return BuildImplImpl();
         }
@@ -174,23 +166,38 @@ public static partial class Parser
         protected abstract Parser<T> BuildImplImpl();
 
         protected bool DoesNameMatchAlias(OptionToken opt) => Aliases.Contains(opt.Name);
-        protected bool DoesNameMatchAlias(ShortGroupToken sg) => GetAliasesWithoutPrefix().Any(sg.Characters.Contains);
-        protected bool DoesNameStartWithAlias(ShortGroupToken sg) => GetAliasesWithoutPrefix().Any(sg.Characters.StartsWith);
+
+        protected bool DoesNameMatchAlias(ShortGroupToken sg) =>
+            GetAliasesWithoutPrefix().Any(sg.Characters.Contains);
+
+        protected bool DoesNameStartWithAlias(ShortGroupToken sg) =>
+            GetAliasesWithoutPrefix().Any(sg.Characters.StartsWith);
+
         protected bool IsDefaultSet() => _default != null;
-        protected IEnumerable<string> GetAliasesWithoutPrefix() => Aliases.Select(alias =>
-        {
-            if (alias.StartsWith("--"))
+
+        protected IEnumerable<string> GetAliasesWithoutPrefix() =>
+            Aliases.Select(alias =>
             {
-                return alias[2..];
-            }
-            return alias[1..];
-        });
-        private static bool IsValidShortOption(string name) => name.Length == 2 && name.StartsWith('-') && name[1] != '-';
-        private static bool IsValidLongOption(string name) => name.Length > 2 && name.StartsWith("--") && name[2] != '-';
-        private bool AreAliasesValid() => Aliases.All(alias => 
-            !IsNameReserved(alias) 
-            && (IsValidLongOption(alias) || IsValidShortOption(alias)));
+                if (alias.StartsWith("--"))
+                {
+                    return alias[2..];
+                }
+                return alias[1..];
+            });
+
+        private static bool IsValidShortOption(string name) =>
+            name.Length == 2 && name.StartsWith('-') && name[1] != '-';
+
+        private static bool IsValidLongOption(string name) =>
+            name.Length > 2 && name.StartsWith("--") && name[2] != '-';
+
+        private bool AreAliasesValid() =>
+            Aliases.All(alias =>
+                !IsNameReserved(alias) && (IsValidLongOption(alias) || IsValidShortOption(alias))
+            );
+
         private static readonly string[] _reservedNames = ["--help", "-h"];
+
         private static bool IsNameReserved(string name) => _reservedNames.Contains(name);
     }
 
@@ -200,9 +207,11 @@ public static partial class Parser
     /// <typeparam name="T">The type which the related string value is cast to.</typeparam>
     public sealed class Option<T> : OptionType<T>
     {
-        public Option(string name, string description) : base(name, description, false) {}
+        public Option(string name, string description)
+            : base(name, description, false) { }
 
-        public Option(string name, string shortAlias, string description) : base(name, description, false)
+        public Option(string name, string shortAlias, string description)
+            : base(name, description, false)
         {
             AddShortAlias(shortAlias);
         }
@@ -222,14 +231,14 @@ public static partial class Parser
                     return MatchNextValue(index, tokens);
                 }
 
-                return HandleFallThrough(tokens);                    
+                return HandleFallThrough(tokens);
             };
             return new Parser<T>(func, [Metadata]);
         }
 
         private ParseResult<T> HandleFallThrough(IReadOnlyList<Token> tokens)
-        { 
-            if (IsRequired) 
+        {
+            if (IsRequired)
             {
                 return new ParseFailure<T>(new MissingRequired(Name));
             }
@@ -241,16 +250,18 @@ public static partial class Parser
             return new MatchFailure<T>();
         }
 
-        private static bool FindMatch(IReadOnlyList<Token> tokens, Predicate<Token> condition, ref int index)
+        private static bool FindMatch(
+            IReadOnlyList<Token> tokens,
+            Predicate<Token> condition,
+            ref int index
+        )
         {
-            index = tokens
-                .TakeWhile(token => !condition(token))
-                .Count();
+            index = tokens.TakeWhile(token => !condition(token)).Count();
             return !(index == tokens.Count);
         }
 
         private ParseResult<T> MatchNextValue(int optIndex, IReadOnlyList<Token> tokens)
-        {   
+        {
             if (optIndex + 1 >= tokens.Count)
             {
                 return new ParseFailure<T>(new MissingRequired(Name));
@@ -266,13 +277,10 @@ public static partial class Parser
                     return new ParseFailure<T>(validationError);
                 }
 
-                var remaining = tokens.Where( (_, index) =>
-                    index != optIndex && index != (optIndex + 1)
-                ).ToArray();
-                return new ParseSuccess<T>(
-                    parsedValue,
-                    remaining
-                );
+                var remaining = tokens
+                    .Where((_, index) => index != optIndex && index != (optIndex + 1))
+                    .ToArray();
+                return new ParseSuccess<T>(parsedValue, remaining);
             }
             catch (Exception ex)
             {
@@ -282,7 +290,6 @@ public static partial class Parser
 
         private ParseResult<T> MatchThisOrNextValue(int optIndex, IReadOnlyList<Token> tokens)
         {
-
             var sg = (ShortGroupToken)tokens[optIndex];
             var matchedAlias = Aliases.First(alias => sg.Characters.StartsWith(alias[1..]));
 
@@ -313,22 +320,28 @@ public static partial class Parser
             }
         }
 
-        private bool IsOptionMatch(Token token) => token is OptionToken opt && DoesNameMatchAlias(opt)
+        private bool IsOptionMatch(Token token) =>
+            token is OptionToken opt && DoesNameMatchAlias(opt)
             || token is ShortGroupToken exactSg && Aliases.Contains(exactSg.RawValue);
-        private bool IsShortGroupTokenMatch(Token token) => token is ShortGroupToken sg && DoesNameStartWithAlias(sg);
-    };
 
+        private bool IsShortGroupTokenMatch(Token token) =>
+            token is ShortGroupToken sg && DoesNameStartWithAlias(sg);
+    };
 
     /// <summary>
     /// Flag is a special case of Option with zero parameters and boolean values.
     /// </summary>
     public sealed class Flag : OptionType<bool>
     {
-        public Flag(string name, string description) : base(name, description, false) {}
-        public Flag(string name, string shortAlias, string description) : base(name, description, false)
+        public Flag(string name, string description)
+            : base(name, description, false) { }
+
+        public Flag(string name, string shortAlias, string description)
+            : base(name, description, false)
         {
             AddShortAlias(shortAlias);
         }
+
         protected override Parser<bool> BuildImplImpl()
         {
             if (IsRequired)
@@ -344,21 +357,32 @@ public static partial class Parser
                     return HandleOptionToken(tokens, (OptionToken)token);
                 }
 
-                ShortGroupToken? sg = (ShortGroupToken?)tokens.FirstOrDefault(IsShortGroupTokenMatch);
+                ShortGroupToken? sg = (ShortGroupToken?)
+                    tokens.FirstOrDefault(IsShortGroupTokenMatch);
                 if (sg != null)
                 {
                     return HandleShortGroupToken(tokens, sg);
                 }
                 return new MatchFailure<bool>();
-            } 
+            }
             return new Parser<bool>(func, [Metadata]);
         }
 
-        private bool IsOptionMatch(Token token) => token is OptionToken opt && DoesNameMatchAlias(opt);
-        private bool IsShortGroupTokenMatch(Token token) => token is ShortGroupToken sg && DoesNameMatchAlias(sg);
+        private bool IsOptionMatch(Token token) =>
+            token is OptionToken opt && DoesNameMatchAlias(opt);
 
-        private ParseResult<bool> HandleOptionToken(IReadOnlyList<Token> tokens, OptionToken token) => new ParseSuccess<bool>(true, [.. tokens.Where(t => t != token)]);
-        private ParseResult<bool> HandleShortGroupToken(IReadOnlyList<Token> tokens, ShortGroupToken token)
+        private bool IsShortGroupTokenMatch(Token token) =>
+            token is ShortGroupToken sg && DoesNameMatchAlias(sg);
+
+        private ParseResult<bool> HandleOptionToken(
+            IReadOnlyList<Token> tokens,
+            OptionToken token
+        ) => new ParseSuccess<bool>(true, [.. tokens.Where(t => t != token)]);
+
+        private ParseResult<bool> HandleShortGroupToken(
+            IReadOnlyList<Token> tokens,
+            ShortGroupToken token
+        )
         {
             string matchedAlias = GetAliasesWithoutPrefix().First(token.Characters.Contains);
             var newChars = token.Characters.Replace(matchedAlias, "");
@@ -376,7 +400,9 @@ public static partial class Parser
 
     public sealed class PositionalArgument<T> : Setting<T>
     {
-        public PositionalArgument(string name, string description) : base(name, description, false) {}
+        public PositionalArgument(string name, string description)
+            : base(name, description, false) { }
+
         protected override Parser<T> BuildImpl()
         {
             Func<IReadOnlyList<Token>, ParseResult<T>> func = (tokens) =>
@@ -384,7 +410,7 @@ public static partial class Parser
                 var match = tokens.FirstOrDefault(token => token is ValueToken);
                 if (match != null)
                 {
-                    return MatchValue((ValueToken)match, tokens.Where((t) => t != match).ToList());    
+                    return MatchValue((ValueToken)match, tokens.Where((t) => t != match).ToList());
                 }
 
                 // No match value, fallthrough
@@ -412,7 +438,7 @@ public static partial class Parser
             catch (Exception ex)
             {
                 return new ParseFailure<T>(new TypeCastError(ex.Message));
-            } 
+            }
         }
     }
 }

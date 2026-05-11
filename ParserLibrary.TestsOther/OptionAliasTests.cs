@@ -10,8 +10,7 @@ public class OptionAliasTests
     [InlineData("file", "-f")]
     public void Option_AddShortAlias_WorksAndParses(string name, string alias)
     {
-        var opt = new Parser.Option<string>(name, "desc")
-            .AddShortAlias(alias);
+        var opt = new Parser.Option<string>(name, "desc").AddShortAlias(alias);
 
         var parser = opt.Build();
 
@@ -27,8 +26,7 @@ public class OptionAliasTests
     [InlineData("file", "--file")]
     public void Option_AddLongAlias_WorksAndParses(string name, string alias)
     {
-        var opt = new Parser.Option<string>(name, "desc")
-            .AddLongAlias(alias);
+        var opt = new Parser.Option<string>(name, "desc").AddLongAlias(alias);
 
         var parser = opt.Build();
 

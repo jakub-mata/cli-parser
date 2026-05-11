@@ -5,7 +5,6 @@ namespace ParserLibrary.Tests;
 
 public class ParserMapTests
 {
-
     [Fact]
     public void Map_ReturnsExpectedValue()
     {
@@ -33,8 +32,8 @@ public class ParserMapTests
     public void Map_CallsFactoryFunctionOnlyOnParse()
     {
         int callCount = 0;
-        var parser = Parser.Map<int>(() => 
-        { 
+        var parser = Parser.Map<int>(() =>
+        {
             callCount++;
             return 1;
         });

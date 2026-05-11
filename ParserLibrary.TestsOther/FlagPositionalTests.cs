@@ -5,7 +5,6 @@ namespace ParserLibrary.Tests;
 
 public class FlagPositionalTests
 {
-
     [Theory]
     [InlineData("verbose", "-v")]
     [InlineData("dry-run", "-d")]
@@ -14,7 +13,7 @@ public class FlagPositionalTests
         var flag = new Parser.Flag(name, alias, "desc");
         var built = flag.Build();
 
-        var result = built.Parse(new[] { alias, "sample"});
+        var result = built.Parse(new[] { alias, "sample" });
         var success = Assert.IsType<ParseSuccess<bool>>(result);
         Assert.True(success.Value);
         Assert.Single(success.RemainingArgs);
@@ -33,6 +32,10 @@ public class FlagPositionalTests
         var failure = Assert.IsType<ParseFailure<string>>(result);
         Assert.NotNull(failure.Error);
         Assert.IsType<MissingRequired>(failure.Error);
-        Assert.Contains("required", failure.Error.Description!, System.StringComparison.OrdinalIgnoreCase);
+        Assert.Contains(
+            "required",
+            failure.Error.Description!,
+            System.StringComparison.OrdinalIgnoreCase
+        );
     }
 }

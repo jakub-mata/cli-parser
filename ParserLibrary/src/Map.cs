@@ -16,14 +16,15 @@ public static partial class Parser
     /// <returns>A parser mapped to given settings.</returns>
     public static Parser<TResult> Map<TResult>(
         Delegate factory,
-        params SelfDescripting[] parsers 
+        params SelfDescripting[] parsers
     ) => Map<TResult>(factory, new PositionalLastStrategy(), parsers);
 
     public static Parser<TResult> Map<TResult>(
         Delegate factory,
         IParserSortStrategy sortStrategy,
-        params SelfDescripting[] parsers)
-    {   
+        params SelfDescripting[] parsers
+    )
+    {
         ThrowIfConflict(parsers);
 
         Func<IReadOnlyList<Internal.Token>, ParseResult<TResult>> func = (tokens) =>
@@ -36,20 +37,22 @@ public static partial class Parser
             // is not inside the loop. Pls help.
             foreach (var indexed in executionOrder)
             {
-                var earlyExit = indexed.Parser.ParseRaw(currentTokens).Match<ParseResult<TResult>?>(
-                    onSuccess: (value, rem) =>
-                    {
-                        parsedValues[indexed.OriginalIndex] = value;
-                        currentTokens = rem;
-                        return null;
-                    },
-                    onFailure: err => new ParseFailure<TResult>(err),
-                    onMatchFailure: () =>
-                    {
-                        parsedValues[indexed.OriginalIndex] = null!;
-                        return null;
-                    }
-                );
+                var earlyExit = indexed
+                    .Parser.ParseRaw(currentTokens)
+                    .Match<ParseResult<TResult>?>(
+                        onSuccess: (value, rem) =>
+                        {
+                            parsedValues[indexed.OriginalIndex] = value;
+                            currentTokens = rem;
+                            return null;
+                        },
+                        onFailure: err => new ParseFailure<TResult>(err),
+                        onMatchFailure: () =>
+                        {
+                            parsedValues[indexed.OriginalIndex] = null!;
+                            return null;
+                        }
+                    );
                 if (earlyExit != null)
                 {
                     return earlyExit;
@@ -64,7 +67,8 @@ public static partial class Parser
     private static ParseResult<TResult> FeedSettings<TResult>(
         Delegate factory,
         IReadOnlyList<Internal.Token> remainingTokens,
-        object[] parsedValues)
+        object[] parsedValues
+    )
     {
         try
         {
@@ -92,7 +96,10 @@ public static partial class Parser
         HashSet<string> aliases = new();
         var conflictingParsers = parsers.Where(parser =>
         {
-            bool conflictFound = IsAliasAlreadyDefined(parser.Metadata.SelectMany(m => m.Aliases), aliases);
+            bool conflictFound = IsAliasAlreadyDefined(
+                parser.Metadata.SelectMany(m => m.Aliases),
+                aliases
+            );
             aliases.UnionWith(parser.Metadata.SelectMany(m => m.Aliases));
             return conflictFound;
         });
@@ -102,10 +109,13 @@ public static partial class Parser
             var conflictParserNames = conflictingParsers.Select(p => p.Metadata[0].Name);
             throw new DuplicateNameException(
                 "The following parsers have conflicting aliases: "
-                + string.Join(", ", conflictParserNames));
+                    + string.Join(", ", conflictParserNames)
+            );
         }
     }
 
-    private static bool IsAliasAlreadyDefined(IEnumerable<string> nextAliases, IEnumerable<string> prevAliases)
-        => prevAliases.Intersect(nextAliases).Any();
+    private static bool IsAliasAlreadyDefined(
+        IEnumerable<string> nextAliases,
+        IEnumerable<string> prevAliases
+    ) => prevAliases.Intersect(nextAliases).Any();
 }

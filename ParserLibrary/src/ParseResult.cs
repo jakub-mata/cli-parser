@@ -1,13 +1,14 @@
 using System;
 using System.Collections.Generic;
-using ParserLibrary.Internal;
 using System.Linq;
+using ParserLibrary.Internal;
 
 namespace ParserLibrary;
 
 public abstract record ParseResult<T>
 {
     internal abstract ParseResult<object> Objectify();
+
     internal abstract TOut Match<TOut>(
         Func<T, IReadOnlyList<Internal.Token>, TOut> onSuccess,
         Func<Error, TOut> onFailure,
@@ -24,11 +25,15 @@ public abstract record ParseResult<T>
 /// <param name="RemainingArgs">Arguments remaining in the input.</param>
 public record ParseSuccess<T>(T Value, IReadOnlyList<Internal.Token> RemainingArgs) : ParseResult<T>
 {
-    internal override ParseResult<object> Objectify() => new ParseSuccess<object>(Value!, RemainingArgs);
+    internal override ParseResult<object> Objectify() =>
+        new ParseSuccess<object>(Value!, RemainingArgs);
+
     internal override TOut Match<TOut>(
         Func<T, IReadOnlyList<Token>, TOut> onSuccess,
         Func<Error, TOut> onFailure,
-        Func<TOut> onMatchFailure) => onSuccess(Value, RemainingArgs);
+        Func<TOut> onMatchFailure
+    ) => onSuccess(Value, RemainingArgs);
+
     public string[] GetRemainingArgs() => [.. RemainingArgs.Select(t => t.RawValue)];
 }
 
@@ -44,7 +49,8 @@ public record ParseFailure<T>(Error Error) : ParseResult<T>
     internal override TOut Match<TOut>(
         Func<T, IReadOnlyList<Token>, TOut> onSuccess,
         Func<Error, TOut> onFailure,
-        Func<TOut> onMatchFailure) => onFailure(Error);
+        Func<TOut> onMatchFailure
+    ) => onFailure(Error);
 }
 
 /// <summary>
@@ -55,8 +61,10 @@ public record ParseFailure<T>(Error Error) : ParseResult<T>
 public record MatchFailure<T>() : ParseResult<T>
 {
     internal override ParseResult<object> Objectify() => new MatchFailure<object>();
+
     internal override TOut Match<TOut>(
         Func<T, IReadOnlyList<Token>, TOut> onSuccess,
         Func<Error, TOut> onFailure,
-        Func<TOut> onMatchFailure) => onMatchFailure();
+        Func<TOut> onMatchFailure
+    ) => onMatchFailure();
 }

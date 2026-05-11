@@ -14,9 +14,7 @@ public class EdgeCaseTests
     public void Option_RequiredAndMissing_ReturnsMissingRequired()
     {
         // Arrange
-        var parser = new Parser.Option<string>("config", "-c", "Build config")
-            .Required()
-            .Build();
+        var parser = new Parser.Option<string>("config", "-c", "Build config").Required().Build();
 
         // Act
         var result = parser.Parse([]);
@@ -30,9 +28,7 @@ public class EdgeCaseTests
     public void Option_RequiredButValueMissing_ReturnsMissingRequired()
     {
         // Arrange: the option is present but its required value is not supplied.
-        var parser = new Parser.Option<string>("config", "-c", "Build config")
-            .Required()
-            .Build();
+        var parser = new Parser.Option<string>("config", "-c", "Build config").Required().Build();
 
         // Act
         var result = parser.Parse(["--config"]);
@@ -225,6 +221,7 @@ public class EdgeCaseTests
     // -------------------------------------------------------------------------
 
     public record CommitSettings(string Message);
+
     public record PushSettings(string Remote);
 
     [Fact]

@@ -19,7 +19,11 @@ public class RunTests
     {
         // Arrange
         bool handlerCalled = false;
-        var parser = BuildSubcommandParser(() => { handlerCalled = true; return 42; });
+        var parser = BuildSubcommandParser(() =>
+        {
+            handlerCalled = true;
+            return 42;
+        });
 
         // Act
         var result = parser.Parse(["build", "mypath"]);
@@ -37,7 +41,11 @@ public class RunTests
     {
         // Arrange
         bool handlerCalled = false;
-        var parser = BuildSubcommandParser(() => { handlerCalled = true; return 0; });
+        var parser = BuildSubcommandParser(() =>
+        {
+            handlerCalled = true;
+            return 0;
+        });
 
         // Act
         var result = parser.Parse(args);

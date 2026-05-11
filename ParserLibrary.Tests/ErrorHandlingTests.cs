@@ -28,7 +28,9 @@ public class ErrorHandlingTests
     [Theory]
     [InlineData("--xyz")]
     [InlineData("-Z")]
-    public void MapFallthroughWithNoneRequired_NoParserMatches_ReturnsParseSuccess(params string[] args)
+    public void MapFallthroughWithNoneRequired_NoParserMatches_ReturnsParseSuccess(
+        params string[] args
+    )
     {
         // Arrange
         var parser = Parser.Map<bool>(
@@ -54,7 +56,12 @@ public class ErrorHandlingTests
             new Parser.PositionalArgument<string>("path", "Project path").Required().Build()
         );
 
-        var subcommandParser = Parser.SubCommand("build", buildArgsParser, (string path) => 0, "Build");
+        var subcommandParser = Parser.SubCommand(
+            "build",
+            buildArgsParser,
+            (string path) => 0,
+            "Build"
+        );
 
         // Act
         var result = subcommandParser.Parse(args);

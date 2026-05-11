@@ -1,9 +1,9 @@
 namespace ParserLibrary.InHouseTests;
 
-
 public class MapTests
 {
     private record struct BuildSettings(string Path, string Config, bool NoCache);
+
     [Fact]
     public void Map_WithValidArguments_PopulatesRecordCorrectly()
     {
@@ -32,7 +32,8 @@ public class MapTests
     {
         // Arrange: The delegate expects an 'int', but the parser returns a 'string'
         var parser = Parser.Map<BuildSettings>(
-            (int badType, string config, bool cache) => new BuildSettings(badType.ToString(), config, cache),
+            (int badType, string config, bool cache) =>
+                new BuildSettings(badType.ToString(), config, cache),
             new Parser.PositionalArgument<string>("path", "Path").Build(), // String here!
             new Parser.Option<string>("config", "-c", "Config").Build(),
             new Parser.Flag("no-cache", "Disable cache").Build()

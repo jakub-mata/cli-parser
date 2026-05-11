@@ -1,12 +1,12 @@
-﻿using Xunit;
-using ParserLibrary;
+﻿using ParserLibrary;
+using Xunit;
 
 namespace ParserLibrary.Tests;
 
 // Note: AI was used for help with method naming and discussion about coverage of tests.
 
 // Probably you have just forgot to update the README
-// .Default() is missing from the builder, and .Validator() 
+// .Default() is missing from the builder, and .Validator()
 // is actually named .SetValidator() unlike what the README suggests.
 
 public class TypeValidationTests
@@ -54,17 +54,16 @@ public class TypeValidationTests
     [InlineData(0, 1, 10)]
     [InlineData(11, 1, 10)]
     [InlineData(-1, 0, 100)]
-    public void Setting_ValidatorWithBoundedInt_RejectsOutOfRangeValue(
-        int value, int min, int max)
+    public void Setting_ValidatorWithBoundedInt_RejectsOutOfRangeValue(int value, int min, int max)
     {
         // Arrange
         var errMsg = "Not within range";
         var parser = Parser.Map<int>(
-           (int count) => count,
-           new Parser.Option<int>("count", "-n", "Count")
-               .SetValidator(v => (v >= min && v <= max) ? null : new ValidationError(errMsg))
-               .Build()
-       );
+            (int count) => count,
+            new Parser.Option<int>("count", "-n", "Count")
+                .SetValidator(v => (v >= min && v <= max) ? null : new ValidationError(errMsg))
+                .Build()
+        );
 
         // Act
         var result = parser.Parse(["-n", value.ToString()]);
@@ -168,7 +167,9 @@ public class TypeValidationTests
         var parser = Parser.Map<string>(
             (string format) => format,
             new Parser.Option<string>("format", "-f", "Output format")
-                .SetValidator(v => allowedFormats.Contains(v) ? null : new ValidationError("Not an allowed format"))
+                .SetValidator(v =>
+                    allowedFormats.Contains(v) ? null : new ValidationError("Not an allowed format")
+                )
                 .Build()
         );
 

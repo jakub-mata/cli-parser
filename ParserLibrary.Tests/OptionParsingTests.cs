@@ -1,5 +1,5 @@
-﻿using Xunit;
-using ParserLibrary;
+﻿using ParserLibrary;
+using Xunit;
 
 namespace ParserLibrary.Tests;
 
@@ -49,16 +49,15 @@ public class OptionParsingTests
     }
 
     public static IEnumerable<object[]> AliasEquivalenceData =>
-    [
-        [new[] { "-f", "json" }, "json"],
-        [new[] { "--format", "json" }, "json"],
-        [new[] { "--format=json" }, "json"],
-    ];
+        [
+            [new[] { "-f", "json" }, "json"],
+            [new[] { "--format", "json" }, "json"],
+            [new[] { "--format=json" }, "json"],
+        ];
 
     [Theory]
     [MemberData(nameof(AliasEquivalenceData))]
-    public void Option_WithBothShortAndLongAliases_AreEquivalent(
-        string[] args, string expected)
+    public void Option_WithBothShortAndLongAliases_AreEquivalent(string[] args, string expected)
     {
         // Arrange
         var parser = Parser.Map<string>(
@@ -80,9 +79,7 @@ public class OptionParsingTests
         // Arrange
         var parser = Parser.Map<string>(
             (string format) => format,
-            new Parser.Option<string>("format", "-f", "Output format")
-                .AddLongAlias("--fmt")
-                .Build()
+            new Parser.Option<string>("format", "-f", "Output format").AddLongAlias("--fmt").Build()
         );
 
         // Act
@@ -96,8 +93,7 @@ public class OptionParsingTests
     [Theory]
     [InlineData("-v", "-V")]
     [InlineData("-f", "-F")]
-    public void Option_CaseSensitivity_DistinguishesBetweenLowerAndUpper(
-        string lower, string upper)
+    public void Option_CaseSensitivity_DistinguishesBetweenLowerAndUpper(string lower, string upper)
     {
         // Arrange
         var parser = Parser.Map<(bool lowerFlag, bool upperFlag)>(
@@ -111,11 +107,15 @@ public class OptionParsingTests
         var upperResult = parser.Parse([upper]);
 
         // Assert
-        var lowerSuccess = Assert.IsType<ParseSuccess<(bool lowerFlag, bool upperFlag)>>(lowerResult);
+        var lowerSuccess = Assert.IsType<ParseSuccess<(bool lowerFlag, bool upperFlag)>>(
+            lowerResult
+        );
         Assert.True(lowerSuccess.Value.lowerFlag);
         Assert.False(lowerSuccess.Value.upperFlag);
 
-        var upperSuccess = Assert.IsType<ParseSuccess<(bool lowerFlag, bool upperFlag)>>(upperResult);
+        var upperSuccess = Assert.IsType<ParseSuccess<(bool lowerFlag, bool upperFlag)>>(
+            upperResult
+        );
         Assert.False(upperSuccess.Value.lowerFlag);
         Assert.True(upperSuccess.Value.upperFlag);
     }

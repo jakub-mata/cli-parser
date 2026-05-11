@@ -1,5 +1,5 @@
-﻿using Xunit;
-using ParserLibrary;
+﻿using ParserLibrary;
+using Xunit;
 
 namespace ParserLibrary.Tests;
 
@@ -10,7 +10,11 @@ public class OptionParameterTests
     [InlineData(new[] { "--format=json" }, "json", true)]
     [InlineData(new[] { "-fjson" }, "json", true)]
     [InlineData(new[] { "-o", "out.txt" }, "out.txt", false)]
-    public void Option_VariousSyntaxes_CaptureCorrectValue(string[] args, string expected, bool checkFormat)
+    public void Option_VariousSyntaxes_CaptureCorrectValue(
+        string[] args,
+        string expected,
+        bool checkFormat
+    )
     {
         // Arrange
         var parser = Parser.Map<(string format, string output)>(
@@ -53,9 +57,7 @@ public class OptionParameterTests
         // Arrange
         var parser = Parser.Map<string>(
             (string format) => format,
-            new Parser.Option<string>("format", "-f", "Output format")
-                .AddDefault("plain")
-                .Build()
+            new Parser.Option<string>("format", "-f", "Output format").AddDefault("plain").Build()
         );
 
         // Act

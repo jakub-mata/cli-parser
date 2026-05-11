@@ -32,8 +32,8 @@ public class ValidatorTypeTests
     }
 
     [Theory]
-    [InlineData("-1")] 
-    [InlineData("11")] 
+    [InlineData("-1")]
+    [InlineData("11")]
     public void IntValidator_RejectsInvalidValues(string input)
     {
         var opt = new Parser.Option<int>("count", "desc").SetValidator(RangeValidator);
@@ -52,8 +52,11 @@ public class ValidatorTypeTests
     public void EnumValidator_AllowsValidValues(string value)
     {
         var domain = new[] { "a", "b" };
-        var opt = new Parser.Option<string>("mode", "desc")
-            .SetValidator(v => Array.IndexOf(domain, v) >= 0 ? null : new ValidationError("mode is not in the allowed set"));
+        var opt = new Parser.Option<string>("mode", "desc").SetValidator(v =>
+            Array.IndexOf(domain, v) >= 0
+                ? null
+                : new ValidationError("mode is not in the allowed set")
+        );
         var parser = Parser.Map<string>((string _) => "mapped", opt.Build());
         var result = parser.Parse(new[] { "--mode", value });
         var success = Assert.IsType<ParseSuccess<string>>(result);
@@ -66,8 +69,11 @@ public class ValidatorTypeTests
     public void EnumValidator_RejectsInvalidValues()
     {
         var domain = new[] { "a", "b" };
-        var opt = new Parser.Option<string>("mode", "desc")
-            .SetValidator(v => Array.IndexOf(domain, v) >= 0 ? null : new ValidationError("mode is not in the allowed set"));
+        var opt = new Parser.Option<string>("mode", "desc").SetValidator(v =>
+            Array.IndexOf(domain, v) >= 0
+                ? null
+                : new ValidationError("mode is not in the allowed set")
+        );
         var parser = Parser.Map<string>((string _) => "x", opt.Build());
         var result = parser.Parse(new[] { "--mode", "c" });
         var failure = Assert.IsType<ParseFailure<string>>(result);
