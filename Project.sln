@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ParserLibrary.Tests", "Pars
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ParserLibrary.TestsOther", "ParserLibrary.TestsOther\ParserLibrary.TestsOther.csproj", "{870F83A4-BF39-45E2-A5D0-AEFF7519C910}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DateConverter", "DateConverter\DateConverter.csproj", "{3CFD2975-271C-4FF9-9349-5CE77119BA18}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -83,6 +85,18 @@ Global
 		{870F83A4-BF39-45E2-A5D0-AEFF7519C910}.Release|x64.Build.0 = Release|Any CPU
 		{870F83A4-BF39-45E2-A5D0-AEFF7519C910}.Release|x86.ActiveCfg = Release|Any CPU
 		{870F83A4-BF39-45E2-A5D0-AEFF7519C910}.Release|x86.Build.0 = Release|Any CPU
+		{3CFD2975-271C-4FF9-9349-5CE77119BA18}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3CFD2975-271C-4FF9-9349-5CE77119BA18}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3CFD2975-271C-4FF9-9349-5CE77119BA18}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{3CFD2975-271C-4FF9-9349-5CE77119BA18}.Debug|x64.Build.0 = Debug|Any CPU
+		{3CFD2975-271C-4FF9-9349-5CE77119BA18}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{3CFD2975-271C-4FF9-9349-5CE77119BA18}.Debug|x86.Build.0 = Debug|Any CPU
+		{3CFD2975-271C-4FF9-9349-5CE77119BA18}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3CFD2975-271C-4FF9-9349-5CE77119BA18}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3CFD2975-271C-4FF9-9349-5CE77119BA18}.Release|x64.ActiveCfg = Release|Any CPU
+		{3CFD2975-271C-4FF9-9349-5CE77119BA18}.Release|x64.Build.0 = Release|Any CPU
+		{3CFD2975-271C-4FF9-9349-5CE77119BA18}.Release|x86.ActiveCfg = Release|Any CPU
+		{3CFD2975-271C-4FF9-9349-5CE77119BA18}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -39,3 +39,10 @@ test_other_job:
     - build_job
   script:
     - dotnet test ParserLibrary.TestsOther --no-build --configuration Release
+
+run_date_converter:
+  stage: test
+  dependencies:
+    - build_job
+  script:
+    - dotnet run --project DateConverter --no-build --configuration Release -- --date=2018-12-31T14:45 --format=%d.%m.
