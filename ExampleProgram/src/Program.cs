@@ -96,13 +96,13 @@ public class Program
                 "-f",
                 "Specify output format, overriding the TIME environment variable."
             ).Build(),
+            new Parser.Flag("portability", "-p", "Use the portable output format.").Build(),
             new Parser.Option<string>(
                 "output",
                 "-o",
                 "Do not send the results to stderr, but overwrite the specified file."
             ).Build(),
             // Flags (Boolean switches)
-            new Parser.Flag("portability", "-p", "Use the portable output format.").Build(),
             new Parser.Flag(
                 "append",
                 "-a",

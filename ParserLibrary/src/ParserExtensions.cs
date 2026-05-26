@@ -83,4 +83,23 @@ public static class ParserExtensions
         Console.WriteLine("\nTry '--help' for more information.");
         return 1;
     }
+
+    public static Parser<DateTime> DateTimeOption(
+        string name,
+        string shortAlias,
+        string description)
+    {
+        // just a string parser
+        var stringOptionParser = new Parser.Option<string>(name, shortAlias, description)
+            .Build();
+
+        // and map the string to DateTime
+        return Parser.Map<DateTime>(
+            (string dateStr) =>
+            {
+                return DateTime.Parse(dateStr);
+            },
+            stringOptionParser
+        );
+    }
 }

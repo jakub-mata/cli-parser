@@ -1,0 +1,10 @@
+ .nprg043/DisclosureOfAIUsage.md            |    2 
+ .nprg043/REVIEW.md                         |   70 +++++++++++++++++++++++++++++
+ DateTimeConverter/DateTimeConverter.csproj |   14 +++++
+ DateTimeConverter/Program.cs               |   67 +++++++++++++++++++++++++++
+ ExampleProgram/src/Program.cs              |    1 
+ NumactlExample/Program.cs                  |    7 +!
+ ParserLibrary/src/ParserExtensions.cs      |   19 +++++++
+ ParserLibrary/src/internal/Tokenizer.cs    |    2 
+ Project.sln                                |   31 ++++++++++++
+ 9 files changed, 208 insertions(+), 5 modifications(!)

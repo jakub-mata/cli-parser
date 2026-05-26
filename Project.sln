@@ -13,6 +13,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ParserLibrary.Tests", "Pars
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ParserLibrary.TestsOther", "ParserLibrary.TestsOther\ParserLibrary.TestsOther.csproj", "{870F83A4-BF39-45E2-A5D0-AEFF7519C910}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DateTimeConverter", "DateTimeConverter\DateTimeConverter.csproj", "{06F8DB2E-17F2-410E-A820-FDF0DDC0145D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "numactl", "NumactlExample\numactl.csproj", "{4CB6ABDA-48B1-0433-43CA-6CE5E79DB25D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -83,8 +87,35 @@ Global
 		{870F83A4-BF39-45E2-A5D0-AEFF7519C910}.Release|x64.Build.0 = Release|Any CPU
 		{870F83A4-BF39-45E2-A5D0-AEFF7519C910}.Release|x86.ActiveCfg = Release|Any CPU
 		{870F83A4-BF39-45E2-A5D0-AEFF7519C910}.Release|x86.Build.0 = Release|Any CPU
+		{06F8DB2E-17F2-410E-A820-FDF0DDC0145D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{06F8DB2E-17F2-410E-A820-FDF0DDC0145D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{06F8DB2E-17F2-410E-A820-FDF0DDC0145D}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{06F8DB2E-17F2-410E-A820-FDF0DDC0145D}.Debug|x64.Build.0 = Debug|Any CPU
+		{06F8DB2E-17F2-410E-A820-FDF0DDC0145D}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{06F8DB2E-17F2-410E-A820-FDF0DDC0145D}.Debug|x86.Build.0 = Debug|Any CPU
+		{06F8DB2E-17F2-410E-A820-FDF0DDC0145D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{06F8DB2E-17F2-410E-A820-FDF0DDC0145D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{06F8DB2E-17F2-410E-A820-FDF0DDC0145D}.Release|x64.ActiveCfg = Release|Any CPU
+		{06F8DB2E-17F2-410E-A820-FDF0DDC0145D}.Release|x64.Build.0 = Release|Any CPU
+		{06F8DB2E-17F2-410E-A820-FDF0DDC0145D}.Release|x86.ActiveCfg = Release|Any CPU
+		{06F8DB2E-17F2-410E-A820-FDF0DDC0145D}.Release|x86.Build.0 = Release|Any CPU
+		{4CB6ABDA-48B1-0433-43CA-6CE5E79DB25D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4CB6ABDA-48B1-0433-43CA-6CE5E79DB25D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4CB6ABDA-48B1-0433-43CA-6CE5E79DB25D}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{4CB6ABDA-48B1-0433-43CA-6CE5E79DB25D}.Debug|x64.Build.0 = Debug|Any CPU
+		{4CB6ABDA-48B1-0433-43CA-6CE5E79DB25D}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{4CB6ABDA-48B1-0433-43CA-6CE5E79DB25D}.Debug|x86.Build.0 = Debug|Any CPU
+		{4CB6ABDA-48B1-0433-43CA-6CE5E79DB25D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4CB6ABDA-48B1-0433-43CA-6CE5E79DB25D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4CB6ABDA-48B1-0433-43CA-6CE5E79DB25D}.Release|x64.ActiveCfg = Release|Any CPU
+		{4CB6ABDA-48B1-0433-43CA-6CE5E79DB25D}.Release|x64.Build.0 = Release|Any CPU
+		{4CB6ABDA-48B1-0433-43CA-6CE5E79DB25D}.Release|x86.ActiveCfg = Release|Any CPU
+		{4CB6ABDA-48B1-0433-43CA-6CE5E79DB25D}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {D7540BBE-EB13-4CEC-ADA5-B9A97EA1EE57}
 	EndGlobalSection
 EndGlobal

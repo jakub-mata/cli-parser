@@ -41,6 +41,8 @@ internal class CLTokenizerFactory : TokenizerFactory
                 // Terminator Rules
                 new TerminatorRule(),
                 new TerminatedValueRule(),
+                // Help rule
+                new HelpRule(),
                 // Special option format rules
                 new LongOptionWithEqualSignRule(),
                 new ShortOptionWithEqualSignRule(),

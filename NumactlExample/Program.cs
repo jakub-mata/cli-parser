@@ -58,15 +58,18 @@ public class Program
         return 0;
     }
 
-    private static bool IsValidNodeList(string? input)
+    private static ValidationError? IsValidNodeList(string? input)
     {
         if (string.IsNullOrEmpty(input))
-            return true;
+            return null;
 
         if (input.Equals("all", StringComparison.OrdinalIgnoreCase))
-            return true;
+            return null;
 
-        return Regex.IsMatch(input, @"^(\d+(-\d+)?)(,\d+(-\d+)?)*$");
+        if (Regex.IsMatch(input, @"^(\d+(-\d+)?)(,\d+(-\d+)?)*$"))
+            return null;
+
+        return new ValidationError("Invalid format.");
     }
 
     public static Parser<NumactlSettings> CreateParser()
